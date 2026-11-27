@@ -2,21 +2,33 @@ import { useCallback, useEffect, useMemo, useRef, useState, type ReactNode } fro
 import { buildingById, DEFAULT_ROUTE } from '../data/buildings'
 import { SERVICES } from '../data/services'
 import type { Campus, Service } from '../data/types'
-import { applyReport, evaluate as evaluateService, modelPrediction, type Prediction } from '../lib/estimate'
+import { WALK_PAIRS } from '../data/walking'
+import { drift, evaluate as evaluateService, formatTime, makeWalk } from '../lib/estimate'
 import { makeT } from '../lib/i18n'
+import { ACTIVE_PRESET } from '../lib/presets'
 import { getNow, minutesOfDay } from '../lib/time'
-import { AppContext, type AppState, type Availability, type Settings } from './context'
+import { AppContext, type AppState, type Availability, type Estimate, type Settings } from './context'
 import { load, store } from './storage'
 
-const initialPredictions = (): Record<string, Prediction> => {
-  const now = getNow()
-  return Object.fromEntries(
+const walk = makeWalk(WALK_PAIRS)
+const MIN = 60_000
+
+const initialEstimates = (now: Date): Record<string, Estimate> =>
+  Object.fromEntries(
     SERVICES.map((s) => {
-      const p = modelPrediction(s, now)
-      // Pretend the last server sync happened a few minutes ago.
-      return [s.id, { ...p, updatedAt: p.updatedAt - (2 + Math.floor(Math.random() * 4)) * 60_000 }]
+      const ago = ACTIVE_PRESET?.ages?.[s.id] ?? s.estimate.updatedMinutesAgo
+      return [s.id, { wait: s.wait, updatedAt: now.getTime() - ago * MIN }]
     }),
   )
+
+type Route = Record<Campus, { from: string | null; to: string | null; floor: number }>
+const initialRoute = (): Route => {
+  const base: Route = {
+    SGW: { ...DEFAULT_ROUTE.SGW, floor: 0 },
+    LOY: { ...DEFAULT_ROUTE.LOY, floor: 0 },
+  }
+  if (ACTIVE_PRESET) return { ...base, SGW: { from: ACTIVE_PRESET.from, to: ACTIVE_PRESET.to, floor: ACTIVE_PRESET.fromFloor } }
+  return load('cq.route', base)
 }
 
 export function AppProvider({ children }: { children: ReactNode }) {
@@ -24,18 +36,32 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const [settings, setSettings] = useState<Settings>(() =>
     load('cq.settings', { lang: 'en', defaultCampus: 'SGW' } as Settings),
   )
-  const [campus, setCampus] = useState<Campus>(settings.defaultCampus)
-  const [availability, setAvailability] = useState<Availability>({ kind: 'preset', minutes: 30 })
-  const [route, setRouteState] = useState(DEFAULT_ROUTE as Record<Campus, { from: string | null; to: string | null }>)
-  const [predictions, setPredictions] = useState(initialPredictions)
+  const [campus, setCampusState] = useState<Campus>(ACTIVE_PRESET ? 'SGW' : settings.defaultCampus)
+  const [availability, setAvailabilityState] = useState<Availability>(() =>
+    ACTIVE_PRESET?.available != null
+      ? { kind: [15, 30, 45].includes(ACTIVE_PRESET.available) ? 'preset' : 'duration', minutes: ACTIVE_PRESET.available, setAt: Math.floor(minutesOfDay(getNow())) }
+      : { kind: 'none' },
+  )
+  const [route, setRouteState] = useState<Route>(initialRoute)
+  const [estimates, setEstimates] = useState(() => initialEstimates(getNow()))
+  const [lastUpdate, setLastUpdate] = useState(getNow)
+  const refreshCount = useRef(0)
   const [refreshing, setRefreshing] = useState(false)
+  const [changed, setChanged] = useState<Record<string, true>>({})
+  const [demo, setDemoState] = useState({ forceLoadError: false, forceReportFail: false })
+  const demoRef = useRef(demo)
+  useEffect(() => {
+    demoRef.current = demo
+  }, [demo])
   const [saved, setSaved] = useState<string[]>(() => load('cq.saved', []))
   const [toast, setToast] = useState<AppState['toast']>(null)
   const toastTimer = useRef<number | undefined>(undefined)
+  const userChange = useRef(true)
+  const prevStatus = useRef<Record<string, string | null>>({})
 
-  // App clock: drives open/closed status and "updated x min ago".
+  // Demo clock: one tick per second (paused presets keep the same time).
   useEffect(() => {
-    const id = window.setInterval(() => setNow(getNow()), 15_000)
+    const id = window.setInterval(() => setNow(getNow()), 1000)
     return () => window.clearInterval(id)
   }, [])
 
@@ -48,51 +74,142 @@ export function AppProvider({ children }: { children: ReactNode }) {
   const showToast = useCallback((message: string) => {
     window.clearTimeout(toastTimer.current)
     setToast({ id: Date.now(), message })
-    toastTimer.current = window.setTimeout(() => setToast(null), 2400)
+    toastTimer.current = window.setTimeout(() => setToast(null), 4000)
   }, [])
 
   const saveSettings = useCallback((s: Settings) => {
+    userChange.current = true
     setSettings(s)
-    setCampus(s.defaultCampus)
+    setCampusState(s.defaultCampus)
     store('cq.settings', s)
   }, [])
 
-  const availableMinutes =
-    availability.kind === 'until'
-      ? Math.max(0, Math.floor(availability.at - minutesOfDay(now)))
-      : availability.minutes
+  const setCampus = useCallback((c: Campus) => {
+    userChange.current = true
+    setCampusState(c)
+  }, [])
 
-  const from = buildingById(route[campus].from)
-  const to = buildingById(route[campus].to)
+  const nowMin = Math.floor(minutesOfDay(now))
+  const availableMinutes =
+    availability.kind === 'none'
+      ? null
+      : availability.kind === 'until'
+        ? Math.max(0, availability.at - nowMin)
+        : Math.max(0, availability.minutes - (nowMin - availability.setAt))
+
+  const setAvailability = useCallback(
+    (a: Availability, announceMinutes?: number) => {
+      userChange.current = true
+      setAvailabilityState(a)
+      if (announceMinutes !== undefined) showToast(makeT(settings.lang).t('timeSet', { n: announceMinutes }))
+    },
+    [settings.lang, showToast],
+  )
+
+  const r = route[campus]
+  const from = buildingById(r.from)
+  const to = buildingById(r.to)
+  const fromFloor = r.floor
 
   const setRoute = useCallback(
-    (which: 'from' | 'to', id: string | null) =>
-      setRouteState((r) => ({ ...r, [campus]: { ...r[campus], [which]: id } })),
+    (which: 'from' | 'to', id: string | null) => {
+      userChange.current = true
+      setRouteState((prev) => {
+        const next = { ...prev, [campus]: { ...prev[campus], [which]: id, ...(which === 'from' ? { floor: 0 } : {}) } }
+        store('cq.route', next)
+        return next
+      })
+    },
+    [campus],
+  )
+  const setFromFloor = useCallback(
+    (floor: number) => {
+      userChange.current = true
+      setRouteState((prev) => {
+        const next = { ...prev, [campus]: { ...prev[campus], floor } }
+        store('cq.route', next)
+        return next
+      })
+    },
     [campus],
   )
 
   const evaluate = useCallback(
-    (s: Service) => evaluateService(s, predictions[s.id], availableMinutes, from, to, now),
-    [predictions, availableMinutes, from, to, now],
+    (s: Service) =>
+      evaluateService(s, estimates[s.id].wait, {
+        available: availableMinutes,
+        from: from ? { building: from.id, floor: fromFloor, campus: from.campus } : null,
+        to: to?.id ?? null,
+        day: now.getDay(),
+        minutes: minutesOfDay(now),
+        walk,
+      }),
+    [estimates, availableMinutes, from, fromFloor, to, now],
   )
 
-  // Simulated network refresh of wait predictions.
+  const estimateAge = useCallback((id: string) => Math.max(0, Math.floor((now.getTime() - estimates[id].updatedAt) / MIN)), [now, estimates])
+
+  const doRefresh = useCallback(() => {
+    const n = getNow()
+    refreshCount.current += 1
+    setNow(n)
+    setEstimates(Object.fromEntries(SERVICES.map((s) => [s.id, { wait: drift(s.wait, refreshCount.current), updatedAt: n.getTime() }])))
+    setLastUpdate(n)
+    setChanged({})
+  }, [])
+
+  // Manual Refresh / Retry: short simulated network delay (M11), optional forced failure (M12).
+  const [loadError, setLoadError] = useState(false)
   const refresh = useCallback(() => {
     if (refreshing) return
     setRefreshing(true)
+    setLoadError(false)
     window.setTimeout(() => {
-      const n = getNow()
-      setNow(n)
-      setPredictions(Object.fromEntries(SERVICES.map((s) => [s.id, modelPrediction(s, n)])))
       setRefreshing(false)
-      showToast(makeT(settings.lang).t('refreshed'))
-    }, 900)
-  }, [refreshing, settings.lang, showToast])
+      if (demoRef.current.forceLoadError) return setLoadError(true)
+      doRefresh()
+      showToast(makeT(settings.lang).t('refreshed', { t: formatTime(minutesOfDay(getNow())) }))
+    }, 600)
+  }, [refreshing, doRefresh, settings.lang, showToast])
 
-  const reportWait = useCallback((id: string, minutes: number) => {
-    const n = getNow()
-    setNow(n)
-    setPredictions((p) => ({ ...p, [id]: applyReport(p[id], minutes, n) }))
+  // Auto-update every 3 simulated minutes (spec M29).
+  useEffect(() => {
+    if (now.getTime() - lastUpdate.getTime() < 3 * MIN) return
+    const id = window.setTimeout(doRefresh, 0)
+    return () => window.clearTimeout(id)
+  }, [now, lastUpdate, doRefresh])
+
+  // Verdict changes that the user did not cause (countdown, auto-update): highlight + announce (M30).
+  const statusKey = SERVICES.map((s) => `${s.id}:${evaluate(s).status}`).join(',')
+  useEffect(() => {
+    const current = Object.fromEntries(SERVICES.map((s) => [s.id, evaluate(s).status]))
+    if (userChange.current) {
+      userChange.current = false
+    } else {
+      const msgs: string[] = []
+      const hl: Record<string, true> = {}
+      for (const s of SERVICES) {
+        const old = prevStatus.current[s.id]
+        const cur = current[s.id]
+        if (old && cur && old !== cur) {
+          hl[s.id] = true
+          msgs.push(t('verdictChanged', { s: s.name, a: t(old as 'fits'), b: t(cur) }))
+        }
+      }
+      if (msgs.length) {
+        window.setTimeout(() => {
+          setChanged((c) => ({ ...c, ...hl }))
+          showToast(msgs.join(' '))
+        }, 0)
+      }
+    }
+    prevStatus.current = current
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [statusKey])
+
+  const setDemo = useCallback((d: Partial<AppState['demo']>) => setDemoState((p) => ({ ...p, ...d })), [])
+  const setEstimateAge = useCallback((id: string, minutes: number) => {
+    setEstimates((e) => ({ ...e, [id]: { ...e[id], updatedAt: getNow().getTime() - minutes * MIN } }))
   }, [])
 
   const toggleSaved = useCallback((id: string) => {
@@ -104,28 +221,14 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value: AppState = {
-    now,
-    settings,
-    saveSettings,
-    t,
-    list,
-    campus,
-    setCampus,
-    availability,
-    availableMinutes,
-    setAvailability,
-    from,
-    to,
-    setRoute,
-    predictions,
-    evaluate,
-    refreshing,
-    refresh,
-    reportWait,
-    saved,
-    toggleSaved,
-    toast,
-    showToast,
+    now, settings, saveSettings, t, list,
+    campus, setCampus,
+    availability, availableMinutes, setAvailability,
+    from, fromFloor, to, setRoute, setFromFloor,
+    estimates, estimateAge, lastUpdate, evaluate, changed, refreshing, loadError, refresh,
+    demo, setDemo, setEstimateAge,
+    saved, toggleSaved,
+    toast, showToast,
   }
 
   return <AppContext.Provider value={value}>{children}</AppContext.Provider>

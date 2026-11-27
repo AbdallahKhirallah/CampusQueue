@@ -1,22 +1,30 @@
 import type { HoursRule, Service } from '../data/types'
 import type { Lang } from './i18n'
 
+import { ACTIVE_PRESET } from './presets'
+
 /**
- * Demo helper: `?time=13:00` (and optionally `&day=1`, 0 = Sunday) freezes the app's
- * starting clock so the prototype can be tested at any hour. The clock still ticks forward.
+ * Simulated demo clock (spec Section 4).
+ * ?preset=T1 loads a scenario; ?time=13:00&day=2 sets the clock (0 = Sunday);
+ * &paused=1 stops the clock; &speed=10 runs it 10× faster.
  */
 const loadedAt = Date.now()
+const params = new URLSearchParams(window.location.search)
+export const CLOCK_PAUSED = params.get('paused') === '1'
+export const CLOCK_SPEED = Math.max(1, Number(params.get('speed')) || 1)
 const startClock: Date = (() => {
   const d = new Date(loadedAt)
-  const params = new URLSearchParams(window.location.search)
-  const t = params.get('time')?.match(/^(\d{1,2}):(\d{2})$/)
+  d.setSeconds(0, 0)
+  const time = ACTIVE_PRESET?.time ?? params.get('time')
+  const day = ACTIVE_PRESET ? String(ACTIVE_PRESET.day) : params.get('day')
+  const t = time?.match(/^(\d{1,2}):(\d{2})$/)
   if (t) d.setHours(Number(t[1]), Number(t[2]), 0, 0)
-  const day = params.get('day')
   if (day !== null && /^[0-6]$/.test(day)) d.setDate(d.getDate() + ((Number(day) - d.getDay() + 7) % 7))
   return d
 })()
 
-export const getNow = () => new Date(startClock.getTime() + (Date.now() - loadedAt))
+export const getNow = () =>
+  CLOCK_PAUSED ? new Date(startClock) : new Date(startClock.getTime() + (Date.now() - loadedAt) * CLOCK_SPEED)
 
 export const toMinutes = (hm: string) => {
   const [h, m] = hm.replace('*', '').split(':').map(Number)
@@ -28,9 +36,9 @@ export const formatClock = (mins: number, lang: Lang) => {
   const h = Math.floor(mins / 60) % 24
   const m = Math.round(mins % 60)
   if (lang === 'fr') return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`
-  const suffix = h >= 12 ? 'pm' : 'am'
+  const suffix = h >= 12 ? 'PM' : 'AM'
   const h12 = h % 12 === 0 ? 12 : h % 12
-  return m ? `${h12}:${String(m).padStart(2, '0')} ${suffix}` : `${h12} ${suffix}`
+  return `${h12}:${String(m).padStart(2, '0')} ${suffix}`
 }
 
 export const formatDuration = (mins: number) => {

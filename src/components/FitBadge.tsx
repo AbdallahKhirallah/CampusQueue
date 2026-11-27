@@ -8,12 +8,14 @@ const STYLES: Record<FitStatus, string> = {
   nofit: 'bg-nofit-bg text-nofit',
 }
 
-export function FitBadge({ status }: { status: FitStatus }) {
+/** Verdict chip: icon + word + colour (readable in greyscale). */
+export function FitBadge({ status }: { status: FitStatus | null }) {
   const { t } = useApp()
+  if (!status) return null
   const Icon = status === 'fits' ? Check : status === 'maybe' ? CircleHelp : X
   return (
-    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-sm ${STYLES[status]}`}>
-      <Icon size={15} strokeWidth={2.5} />
+    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-medium ${STYLES[status]}`}>
+      <Icon size={15} strokeWidth={2.5} aria-hidden />
       {t(status)}
     </span>
   )

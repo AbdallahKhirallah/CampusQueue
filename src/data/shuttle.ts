@@ -1,18 +1,18 @@
 import type { LatLng } from './types'
 
-/** Fall departure times, Monday – Thursday (from the prototype). "*" marks the last bus. */
-export const LOY_DEPARTURES = [
-  '9:15', '9:30', '9:45', '10:00', '10:15', '10:30', '10:45', '11:00', '11:15', '11:30',
-  '11:45', '12:30', '12:45', '13:00', '13:15', '13:30', '13:45', '14:00', '14:15', '14:30',
-  '14:45', '15:00', '15:15', '15:30', '15:45', '16:30', '16:45', '17:00', '17:15', '17:30',
-  '17:45', '18:00', '18:15', '18:30*',
-]
-export const SGW_DEPARTURES = [
-  '9:30', '9:45', '10:00', '10:15', '10:30', '10:45', '11:00', '11:15', '11:30', '12:15',
-  '12:30', '12:45', '13:00', '13:15', '13:30', '13:45', '14:00', '14:15', '14:45', '15:00',
-  '15:15', '15:30', '16:00', '16:15', '16:45', '17:00', '17:15', '17:30', '17:45', '18:00',
-  '18:15', '18:30*',
-]
+/**
+ * Simulated schedule from the team's input package (02_data/shuttle_simulated.json):
+ * Mon–Fri, Loyola departures every 15 min from 07:30 to 19:00; SGW departs 5 min earlier.
+ * Not real Concordia data. "*" marks the last bus.
+ */
+const fmt = (m: number) => `${Math.floor(m / 60)}:${String(m % 60).padStart(2, '0')}`
+const LOY_MIN = Array.from({ length: (19 * 60 - (7 * 60 + 30)) / 15 + 1 }, (_, i) => 7 * 60 + 30 + i * 15)
+export const LOY_DEPARTURES = LOY_MIN.map((m, i) => fmt(m) + (i === LOY_MIN.length - 1 ? '*' : ''))
+export const SGW_DEPARTURES = LOY_MIN.map((m, i) => fmt(m - 5) + (i === LOY_MIN.length - 1 ? '*' : ''))
+
+/** Simulated delays: e.g. 13:10 from SGW is on time, 13:15 from Loyola is delayed 5 min (spec M27). */
+export const delayFor = (campus: 'SGW' | 'LOY', index: number) =>
+  campus === 'LOY' ? (index % 4 === 3 ? 5 : 0) : index % 4 === 1 ? 5 : 0
 
 export const BUS_STOPS = {
   SGW: { pos: { lat: 45.49708, lng: -73.57852 } },
@@ -34,4 +34,4 @@ export const SHUTTLE_ROUTE: LatLng[] = [
 ]
 
 /** One-way trip duration in minutes used by the simulated tracker. */
-export const TRIP_MINUTES = 25
+export const TRIP_MINUTES = 30

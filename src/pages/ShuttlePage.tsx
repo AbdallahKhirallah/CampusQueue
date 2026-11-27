@@ -3,9 +3,10 @@ import { Card } from '../components/Card'
 import { Collapsible } from '../components/Collapsible'
 import { BottomSheet } from '../components/Overlay'
 import { ShuttleTracker } from '../components/ShuttleTracker'
-import { LOY_DEPARTURES, SGW_DEPARTURES } from '../data/shuttle'
-import { nextIndex } from '../lib/shuttle'
-import { getNow } from '../lib/time'
+import { delayFor, LOY_DEPARTURES, SGW_DEPARTURES } from '../data/shuttle'
+import { formatTime } from '../lib/estimate'
+import { isServiceDay, nextIndex } from '../lib/shuttle'
+import { getNow, minutesOfDay, toMinutes } from '../lib/time'
 import { useApp } from '../state/context'
 
 function Pin() {
@@ -29,6 +30,8 @@ export function ShuttlePage() {
         <p className="mt-3 text-[16px] leading-snug"><Pin />{t('stopLOY')}</p>
       </Card>
 
+      <NextDepartures />
+
       <div className="mt-4 px-2">
         <Collapsible title={t('fallDepartures')}>
           <DepartureTable />
@@ -50,6 +53,43 @@ export function ShuttlePage() {
         </BottomSheet>
       )}
     </div>
+  )
+}
+
+/** "Next departures" with on time / delayed in words (spec M27). */
+function NextDepartures() {
+  const { t, now } = useApp()
+  const cur = Math.floor(minutesOfDay(now))
+  const block = (c: 'SGW' | 'LOY', deps: string[]) => {
+    const next = deps
+      .map((d, i) => ({ m: toMinutes(d), delay: delayFor(c, i) }))
+      .filter((d) => d.m + d.delay >= cur)
+      .slice(0, 2)
+    return (
+      <div className="mt-2">
+        <h3 className="text-[16px] font-semibold">{t('fromCampus', { c: c === 'LOY' ? 'Loyola' : 'SGW' })}</h3>
+        {isServiceDay(now) && next.length ? (
+          <ul>
+            {next.map((d) => (
+              <li key={d.m} className="flex justify-between py-1 text-[16px]">
+                <span>{formatTime(d.m)} · {d.delay ? t('delayed', { n: d.delay }) : t('onTime')}</span>
+                <strong>{t('inMin', { n: d.m + d.delay - cur })}</strong>
+              </li>
+            ))}
+          </ul>
+        ) : (
+          <p className="text-[15px] text-neutral-700">{isServiceDay(now) ? t('noMoreToday') : t('noService')}</p>
+        )}
+      </div>
+    )
+  }
+  return (
+    <Card className="mt-4">
+      <h2 className="text-[19px] font-medium">{t('nextDepartures')}</h2>
+      {block('SGW', SGW_DEPARTURES)}
+      {block('LOY', LOY_DEPARTURES)}
+      <p className="mt-2 text-sm text-neutral-600">{t('positionSimulated')} · 30 min · Mon–Fri</p>
+    </Card>
   )
 }
 

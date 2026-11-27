@@ -16,19 +16,25 @@ export interface HoursRule {
   close: string
 }
 
-export type Category = 'food' | 'admin' | 'health'
+export type Category = 'food' | 'admin' | 'advising' | 'health'
 
+/** Service data from the team's input package (CampusQueue_ClaudeCode_Input/02_data/services.json). */
 export interface Service {
   id: string
   name: string
   shortName?: string
+  /** Fictional name ("sample name"), e.g. LB Café. */
+  fictional?: boolean
   campus: Campus
   category: Category
-  location: string // e.g. "LB Building"
+  building: string // building id, e.g. "LB"
+  floor: number
+  location: string // display label, e.g. "LB Building"
   pos: LatLng
   hours: HoursRule[]
-  /** Typical wait range (minutes) used as the baseline for predictions. */
-  baseWait: [number, number]
-  /** Time at the counter once it's your turn (minutes). */
-  serviceTime: number
+  /** Wait range in minutes [min, max]. */
+  wait: [number, number]
+  /** Time at the counter in minutes [min, max]. */
+  service: [number, number]
+  estimate: { source: string; updatedMinutesAgo: number }
 }

@@ -1,17 +1,23 @@
 import { createContext, useContext } from 'react'
-import type { Campus, Service } from '../data/types'
-import type { Building } from '../data/types'
-import type { Evaluation, Prediction } from '../lib/estimate'
+import type { Building, Campus, Service } from '../data/types'
+import type { Evaluation } from '../lib/estimate'
 import type { Lang, makeT } from '../lib/i18n'
 
+/** How the user set their free time. Chip and Other values count down with the clock (setAt = minute of day). */
 export type Availability =
-  | { kind: 'preset'; minutes: number }
-  | { kind: 'duration'; minutes: number }
+  | { kind: 'none' }
+  | { kind: 'preset'; minutes: number; setAt: number }
+  | { kind: 'duration'; minutes: number; setAt: number }
   | { kind: 'until'; at: number } // class start, minutes since midnight
 
 export interface Settings {
   lang: Lang
   defaultCampus: Campus
+}
+
+export interface Estimate {
+  wait: [number, number]
+  updatedAt: number // epoch ms on the app clock
 }
 
 export interface AppState {
@@ -25,18 +31,27 @@ export interface AppState {
   setCampus: (c: Campus) => void
 
   availability: Availability
-  availableMinutes: number
-  setAvailability: (a: Availability) => void
+  availableMinutes: number | null
+  setAvailability: (a: Availability, announceMinutes?: number) => void
 
   from: Building | null
+  fromFloor: number
   to: Building | null
   setRoute: (which: 'from' | 'to', buildingId: string | null) => void
+  setFromFloor: (floor: number) => void
 
-  predictions: Record<string, Prediction>
+  estimates: Record<string, Estimate>
+  estimateAge: (id: string) => number
+  lastUpdate: Date
   evaluate: (s: Service) => Evaluation
+  changed: Record<string, true>
   refreshing: boolean
+  loadError: boolean
   refresh: () => void
-  reportWait: (serviceId: string, minutes: number) => void
+
+  demo: { forceLoadError: boolean; forceReportFail: boolean }
+  setDemo: (d: Partial<AppState['demo']>) => void
+  setEstimateAge: (id: string, minutes: number) => void
 
   saved: string[]
   toggleSaved: (serviceId: string) => void

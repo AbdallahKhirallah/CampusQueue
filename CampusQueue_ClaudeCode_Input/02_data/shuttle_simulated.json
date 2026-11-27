@@ -1,0 +1,28 @@
+{
+  "_note": "SIMULATED. Not real Concordia data. The UI must say 'Simulated in this prototype'.",
+  "stops": [
+    {
+      "id": "SGW",
+      "name": "SGW · Hall Building, 1455 De Maisonneuve Blvd W"
+    },
+    {
+      "id": "LOY",
+      "name": "Loyola · Chapel, 7137 Sherbrooke St W"
+    }
+  ],
+  "rideMinutes": 30,
+  "days": "Mon–Fri",
+  "firstDeparture": "07:30",
+  "lastDeparture": "19:00",
+  "everyMinutes": 15,
+  "statusExamples": [
+    {
+      "departure": "13:10",
+      "status": "on time"
+    },
+    {
+      "departure": "13:15",
+      "status": "delayed 5 min"
+    }
+  ]
+}

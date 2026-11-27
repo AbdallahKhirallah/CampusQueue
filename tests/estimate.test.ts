@@ -1,0 +1,102 @@
+// Run: npm test   (Node 22.6+ runs TypeScript directly)
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { SERVICES } from '../src/data/services.ts'
+import { WALK_PAIRS } from '../src/data/walking.ts'
+import * as C from '../src/lib/estimate.ts'
+
+const walk = C.makeWalk(WALK_PAIRS)
+const byId = (id: string) => SERVICES.find((s) => s.id === id)!
+const ctx = (time: string, from: string, to: string, available: number | null, day = 2, floor = 0): C.RouteContext => ({
+  available, from: { building: from, floor, campus: 'SGW' }, to, day, minutes: C.hhmm(time), walk,
+})
+const ev = (id: string, c: C.RouteContext) => C.evaluate(byId(id), byId(id).wait, c)
+const check = (id: string, c: C.RouteContext, best: number, worst: number, status: C.FitStatus) => {
+  const r = ev(id, c)
+  assert.deepEqual([r.best, r.worst, r.status], [best, worst, status])
+}
+
+test('T1: Birks, Tue 1:00 PM, JMSB → CL, 30 min → 15/20 Fits', () => check('birks', ctx('13:00', 'MB', 'CL', 30), 15, 20, 'fits'))
+test('T2: Tim Hortons, Tue 12:10 PM, → H, 20 min → 14/25 Uncertain', () => check('timhortons', ctx('12:10', 'MB', 'H', 20), 14, 25, 'maybe'))
+test('T2: Try instead = LB Café, Fits, 11/13; Loyola Café excluded', () => {
+  const c = ctx('12:10', 'MB', 'H', 20)
+  const alts = C.alternatives(SERVICES, byId('timhortons'), (s) => C.evaluate(s, s.wait, c))
+  assert.equal(alts[0].s.id, 'lbcafe')
+  assert.deepEqual([alts[0].ev.best, alts[0].ev.worst, alts[0].ev.status], [11, 13, 'fits'])
+  assert.ok(!alts.some((a) => a.s.id === 'loyolacafe'))
+})
+test('Extra: advisor, Tue 2:00 PM, H → H, 60 min → 40/50 Fits', () => check('advisor', ctx('14:00', 'H', 'H', 60), 40, 50, 'fits'))
+test('T3: Health, Tue 12:00 PM, JMSB → JMSB, 45 min → 53/83 Doesn’t fit, no stale warning', () => {
+  check('health', ctx('12:00', 'MB', 'MB', 45), 53, 83, 'nofit')
+  const h = byId('health')
+  assert.deepEqual([h.wait, h.estimate.source, h.estimate.updatedMinutesAgo], [[30, 60], 'AI prediction from past weeks', 12])
+  assert.equal(C.staleMessage(12), null)
+})
+test('Team script, Tue 12:50 PM from JMSB', () => {
+  check('timhortons', ctx('12:50', 'MB', 'H', 30), 14, 25, 'fits')
+  check('timhortons', ctx('12:50', 'MB', 'CL', 30), 17, 28, 'fits')
+  check('timhortons', ctx('12:50', 'MB', 'H', 25), 14, 25, 'fits')
+  check('lbcafe', ctx('12:50', 'MB', 'H', 25), 11, 13, 'fits')
+  check('timhortons', ctx('12:50', 'MB', 'CL', 25), 17, 28, 'maybe')
+  check('lbcafe', ctx('12:50', 'MB', 'CL', 25), 12, 14, 'fits')
+  check('health', ctx('12:50', 'MB', 'H', 30), 52, 82, 'nofit')
+  check('health', ctx('12:50', 'MB', 'CL', 30), 54, 84, 'nofit')
+})
+test('Boundaries: Birks at 20 / 19 / 14 min', () => {
+  assert.equal(ev('birks', ctx('13:00', 'MB', 'CL', 20)).status, 'fits')
+  assert.equal(ev('birks', ctx('13:00', 'MB', 'CL', 19)).status, 'maybe')
+  assert.equal(ev('birks', ctx('13:00', 'MB', 'CL', 14)).status, 'nofit')
+})
+test('Boundary: Birks Tue 4:58 PM → closed message', () => {
+  const r = ev('birks', ctx('16:58', 'MB', 'CL', 30))
+  assert.equal(r.status, 'nofit')
+  assert.equal(r.reason, 'Closes at 5:00 PM. Next open tomorrow at 10:00 AM.')
+})
+test('Boundary: advisor Wednesday → closed message', () => {
+  const r = ev('advisor', ctx('14:00', 'H', 'H', 60, 3))
+  assert.equal(r.status, 'nofit')
+  assert.equal(r.reason, 'Closed today. Next office hours: Thursday at 2:00 PM.')
+})
+test('Boundary: estimate 75 min old → M14; 60 → none', () => {
+  assert.equal(C.staleMessage(75), 'This estimate is over an hour old (updated 75 min ago) and may be wrong.')
+  assert.equal(C.staleMessage(60), null)
+})
+test('Floor penalty: JMSB floor 3 adds 1 min', () => {
+  const r = ev('birks', ctx('13:00', 'MB', 'CL', 30, 2, 3))
+  assert.deepEqual([r.walkTo, r.worst], [4, 21])
+})
+test('Other minutes validation (M3–M7)', () => {
+  assert.deepEqual(C.validateMinutes(''), { error: 'Enter how many minutes you have, from 1 to 240.' })
+  assert.deepEqual(C.validateMinutes('0'), { error: 'Enter at least 1 minute.' })
+  assert.deepEqual(C.validateMinutes('-5'), { error: 'Enter at least 1 minute.' })
+  assert.deepEqual(C.validateMinutes('300'), { error: 'Enter 240 minutes or less.' })
+  assert.deepEqual(C.validateMinutes('abc'), { error: 'Use numbers only, for example 30.' })
+  assert.deepEqual(C.validateMinutes('240'), { value: 240 })
+})
+test('Next class validation (M8, M9)', () => {
+  assert.equal(C.validateNextClass(C.hhmm('12:30'), 'CL', C.hhmm('13:00')).time, 'That time has already passed. Enter a time after 1:00 PM.')
+  assert.equal(C.validateNextClass(C.hhmm('13:30'), null, C.hhmm('13:00')).building, 'Choose the building of your next class.')
+  assert.deepEqual(C.validateNextClass(C.hhmm('13:30'), 'CL', C.hhmm('13:00')), {})
+})
+test('Loyola Café from SGW → no verdict (M28)', () => {
+  const r = ev('loyolacafe', ctx('13:00', 'MB', 'CL', 30))
+  assert.deepEqual([r.otherCampus, r.status], [true, null])
+})
+test('No time set → estimates but no verdict (M1)', () => {
+  const r = ev('birks', ctx('13:00', 'MB', 'CL', null))
+  assert.deepEqual([r.worst, r.status], [20, null])
+})
+test('Missing EV–CL walking time → no verdict, no guess', () => {
+  const r = ev('advisor', ctx('14:00', 'MB', 'CL', 60))
+  assert.deepEqual([r.noRoute, r.status], [true, null])
+})
+test('Drift stays inside the original range', () => {
+  for (let k = 0; k < 6; k++) {
+    const [a, b] = C.drift([6, 17], k)
+    assert.ok(a >= 6 && b <= 17 && a <= b)
+  }
+})
+test('formatTime', () => {
+  assert.equal(C.formatTime(780), '1:00 PM')
+  assert.equal(C.formatTime(0), '12:00 AM')
+})

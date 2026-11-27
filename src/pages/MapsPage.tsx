@@ -1,4 +1,4 @@
-import { Coffee, FileText, Stethoscope, X } from 'lucide-react'
+import { Coffee, FileText, GraduationCap, Stethoscope, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CampusToggle } from '../components/CampusToggle'
@@ -9,17 +9,21 @@ import { CAMPUS_CENTER } from '../data/buildings'
 import { SERVICES } from '../data/services'
 import type { Category, Service } from '../data/types'
 import type { FitStatus } from '../lib/estimate'
+import { WALK_PAIRS } from '../data/walking'
+import { directions } from '../lib/directions'
+import { makeWalk } from '../lib/estimate'
 import { statusLine } from '../lib/serviceText'
 import { useApp } from '../state/context'
 
-const CATEGORY_ICON: Record<Category, typeof Coffee> = { food: Coffee, admin: FileText, health: Stethoscope }
-const STATUS_BG: Record<FitStatus, string> = {
+const CATEGORY_ICON: Record<Category, typeof Coffee> = { food: Coffee, admin: FileText, advising: GraduationCap, health: Stethoscope }
+const STATUS_BG: Record<FitStatus | 'none', string> = {
   fits: 'bg-fit-accent',
-  maybe: 'bg-[#d98a1f]',
+  maybe: 'bg-[#a8681f]',
   nofit: 'bg-nofit-accent',
+  none: 'bg-neutral-600',
 }
 
-function ServicePin({ service, status, active, onClick }: { service: Service; status: FitStatus; active: boolean; onClick: () => void }) {
+function ServicePin({ service, status, active, onClick }: { service: Service; status: FitStatus | null; active: boolean; onClick: () => void }) {
   const Icon = CATEGORY_ICON[service.category]
   return (
     <button
@@ -30,8 +34,8 @@ function ServicePin({ service, status, active, onClick }: { service: Service; st
       aria-label={service.name}
       className={`flex flex-col items-center transition-transform ${active ? 'scale-125' : ''}`}
     >
-      <span className={`flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-white text-white shadow-md ${STATUS_BG[status]}`}>
-        <Icon size={17} strokeWidth={2.4} />
+      <span className={`flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-white text-white shadow-md ${STATUS_BG[status ?? 'none']}`}>
+        <Icon size={17} strokeWidth={2.4} aria-hidden />
       </span>
       <span className="mt-0.5 max-w-28 truncate rounded bg-white/85 px-1 text-[11px] font-semibold text-neutral-800">
         {service.shortName ?? service.name}
@@ -41,9 +45,10 @@ function ServicePin({ service, status, active, onClick }: { service: Service; st
 }
 
 export function MapsPage() {
-  const { t, campus, evaluate, from, to, settings } = useApp()
+  const { t, campus, evaluate, from, fromFloor, to, settings, now } = useApp()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const services = SERVICES.filter((s) => s.campus === campus)
+  const walk = makeWalk(WALK_PAIRS)
   const selected = services.find((s) => s.id === selectedId) ?? null
 
   const markers: MapMarker[] = [
@@ -85,34 +90,55 @@ export function MapsPage() {
         center={CAMPUS_CENTER[campus]}
         zoom={17}
         markers={markers}
-        bottomInset={selected ? 200 : 90}
+        path={selected && from && from.campus === selected.campus ? [from.pos, selected.pos] : undefined}
+        bottomInset={selected ? 340 : 150}
         className="h-full w-full"
         zoomLabels={{ in: t('zoomIn'), out: t('zoomOut'), recenter: t('recenter') }}
       />
 
-      <div className="absolute inset-x-4 top-[max(16px,env(safe-area-inset-top))] z-20" onClick={(e) => e.stopPropagation()}>
+      <div className="absolute inset-x-4 top-[max(16px,env(safe-area-inset-top))] z-20 space-y-2" onClick={(e) => e.stopPropagation()}>
         <CampusToggle compact />
+        <label className="flex items-center gap-2 rounded-xl bg-white/95 px-3 text-[15px] shadow-md">
+          <span className="font-medium">{t('destination')}</span>
+          <select
+            value={selectedId ?? ''}
+            onChange={(e) => setSelectedId(e.target.value || null)}
+            className="min-h-11 min-w-0 flex-1 bg-transparent"
+          >
+            <option value="">{t('chooseBuilding')}</option>
+            {services.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+          </select>
+        </label>
       </div>
+      {!selected && (
+        <p className="absolute inset-x-4 bottom-[96px] z-20 rounded-xl bg-white/95 px-4 py-2 text-sm text-neutral-700 shadow" onClick={(e) => e.stopPropagation()}>
+          {t('mapNote')}
+        </p>
+      )}
 
       {selected && ev && (
         <div
           onClick={(e) => e.stopPropagation()}
-          className="animate-sheet-up absolute inset-x-4 bottom-[96px] z-20 rounded-2xl bg-white p-4 shadow-xl"
+          className="animate-sheet-up absolute inset-x-4 bottom-[96px] z-20 max-h-[55%] overflow-y-auto rounded-2xl bg-white p-4 shadow-xl"
         >
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
               <p className="text-[17px] font-semibold">{selected.name}</p>
-              <p className="text-sm text-neutral-500">{selected.location}</p>
-              <p className="mt-1 text-sm text-neutral-500">{statusLine(ev, t, settings.lang)}</p>
+              <p className="text-sm text-neutral-600">{selected.location}, {selected.floor === 0 ? t('groundFloor') : t('floorN', { n: selected.floor })}</p>
+              <p className="mt-1 text-sm text-neutral-600">{statusLine(selected, ev, now, t, settings.lang)}</p>
             </div>
             <FitBadge status={ev.status} />
-            <button aria-label={t('close')} onClick={() => setSelectedId(null)} className="-mt-1 -mr-1 p-1 text-neutral-400">
-              <X size={18} />
+            <button aria-label={t('close')} onClick={() => setSelectedId(null)} className="-mt-2 -mr-2 flex h-11 w-11 items-center justify-center text-neutral-600">
+              <X size={18} aria-hidden />
             </button>
           </div>
+          <h2 className="mt-3 text-[15px] font-semibold">{t('directions')}</h2>
+          <ol className="mt-1 list-decimal space-y-1 pl-5 text-[15px] leading-snug">
+            {directions(selected, from, fromFloor, from ? walk(from.id, selected.building) : null, t).map((d) => <li key={d}>{d}</li>)}
+          </ol>
           <Link
             to={`/service/${selected.id}`}
-            className="mt-3 block rounded-lg bg-brand py-2.5 text-center font-medium text-white active:bg-brand-dark"
+            className="mt-3 block min-h-11 rounded-lg bg-brand py-2.5 text-center font-medium text-white active:bg-brand-dark"
           >
             {t('viewDetails')}
           </Link>

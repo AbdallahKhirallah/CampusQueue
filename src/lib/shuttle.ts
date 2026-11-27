@@ -3,7 +3,7 @@ import type { LatLng } from '../data/types'
 import { alongPath } from './geo'
 import { minutesOfDay, toMinutes } from './time'
 
-export const isServiceDay = (now: Date) => now.getDay() >= 1 && now.getDay() <= 4
+export const isServiceDay = (now: Date) => now.getDay() >= 1 && now.getDay() <= 5
 
 export interface ActiveBus {
   id: string

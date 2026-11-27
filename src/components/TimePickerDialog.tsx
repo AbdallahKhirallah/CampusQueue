@@ -1,108 +1,147 @@
-import { Clock3, Timer } from 'lucide-react'
 import { useState } from 'react'
+import { buildingsFor } from '../data/buildings'
+import { validateMinutes, validateNextClass } from '../lib/estimate'
 import { getNow, minutesOfDay } from '../lib/time'
 import { useApp } from '../state/context'
 import { Overlay } from './Overlay'
 
-type Mode = 'clock' | 'duration'
+type Mode = 'minutes' | 'clock'
 
-/** Material-style "Enter time" dialog from the prototype. The clock button switches between
- *  entering the class start time and entering the time left directly. */
-export function TimePickerDialog({ onClose }: { onClose: () => void }) {
-  const { t, setAvailability, availability } = useApp()
-  const [mode, setMode] = useState<Mode>(availability.kind === 'duration' ? 'duration' : 'clock')
-  const [hh, setHh] = useState(() => initial(mode, availability).hh)
-  const [mm, setMm] = useState(() => initial(mode, availability).mm)
-  const [error, setError] = useState<string | null>(null)
-
-  const switchMode = () => {
-    const next: Mode = mode === 'clock' ? 'duration' : 'clock'
-    const v = initial(next, null)
-    setMode(next)
-    setHh(v.hh)
-    setMm(v.mm)
-    setError(null)
-  }
+/**
+ * "Enter time" dialog from the prototype.
+ * minutes: "Other" free time, 1–240 (messages M3–M7).
+ * clock: next class start time + building (M8, M9); available = class start − now.
+ */
+export function TimePickerDialog({ mode, onClose }: { mode: Mode; onClose: () => void }) {
+  const { t, setAvailability, availability, campus, to, setRoute } = useApp()
+  const [minutes, setMinutes] = useState(availability.kind === 'duration' ? String(availability.minutes) : '')
+  const [hh, setHh] = useState(() => (availability.kind === 'until' ? pad(Math.floor(availability.at / 60)) : ''))
+  const [mm, setMm] = useState(() => (availability.kind === 'until' ? pad(availability.at % 60) : ''))
+  const [building, setBuilding] = useState(to?.id ?? '')
+  const [errors, setErrors] = useState<{ minutes?: string; time?: string; building?: string }>({})
 
   const submit = () => {
-    const h = Number(hh || 0)
-    const m = Number(mm || 0)
-    if (mode === 'clock' && (h > 23 || h < 0)) return setError(t('errHour'))
-    if (mode === 'duration' && (h > 9 || h < 0)) return setError(t('errHours'))
-    if (m > 59 || m < 0) return setError(t('errMinute'))
-    if (mode === 'clock') {
-      const at = h * 60 + m
-      if (at <= minutesOfDay(getNow())) return setError(t('errPast'))
-      setAvailability({ kind: 'until', at })
-    } else {
-      if (h * 60 + m < 1) return setError(t('errZero'))
-      setAvailability({ kind: 'duration', minutes: h * 60 + m })
+    if (mode === 'minutes') {
+      const r = validateMinutes(minutes)
+      if ('error' in r) {
+        setErrors({ minutes: r.error })
+        document.getElementById('tp-minutes')?.focus()
+        return
+      }
+      setAvailability({ kind: 'duration', minutes: r.value, setAt: Math.floor(minutesOfDay(getNow())) }, r.value)
+      return onClose()
     }
+    const h = Number(hh), m = Number(mm)
+    const valid = /^\d{1,2}$/.test(hh) && /^\d{1,2}$/.test(mm) && h <= 23 && m <= 59
+    const start = valid ? h * 60 + m : null
+    const now = minutesOfDay(getNow())
+    const errs = validateNextClass(start, building || null, now)
+    if (errs.time || errs.building) {
+      setErrors(errs)
+      document.getElementById(errs.time ? 'tp-hh' : 'tp-building')?.focus()
+      return
+    }
+    setRoute('to', building)
+    setAvailability({ kind: 'until', at: start! }, start! - Math.floor(now))
     onClose()
   }
 
-  const digits = (v: string) => v.replace(/\D/g, '').slice(0, 2)
+  const digits = (v: string) => v.replace(/[^\d]/g, '').slice(0, 2)
   const field =
-    'h-[72px] w-full rounded-xl text-center text-5xl font-normal text-brand-tab outline-none border-2 border-transparent bg-neutral-100 focus:border-brand-tab focus:bg-white'
+    'h-[72px] w-full rounded-xl text-center text-5xl font-normal text-brand-tab outline-none border-2 bg-neutral-100 focus:border-brand-tab focus:bg-white'
+  const errCls = 'mt-1.5 text-sm font-semibold text-nofit'
 
   return (
     <Overlay onClose={onClose}>
       <form
         role="dialog"
         aria-modal="true"
-        aria-label={t('enterTime')}
+        aria-labelledby="tp-title"
+        noValidate
         onSubmit={(e) => {
           e.preventDefault()
           submit()
         }}
-        className="animate-pop-in absolute inset-x-6 top-1/2 -translate-y-1/2 rounded-[28px] border-2 border-brand-tab bg-white px-6 pt-5 pb-3 shadow-xl"
+        className="animate-pop-in absolute inset-x-6 top-1/2 max-h-[90%] -translate-y-1/2 overflow-y-auto rounded-[28px] border-2 border-brand-tab bg-white px-6 pt-5 pb-3 shadow-xl"
       >
-        <p className="text-sm font-medium text-brand-tab">{t('enterTime')}</p>
-        <p className="mt-0.5 text-xs text-neutral-500">{mode === 'clock' ? t('modeClock') : t('modeDuration')}</p>
-        <div className="mt-4 flex items-start gap-3">
-          <label className="flex-1">
+        <p id="tp-title" className="text-sm font-medium text-brand-tab">{t('enterTime')}</p>
+
+        {mode === 'minutes' ? (
+          <>
+            <label htmlFor="tp-minutes" className="mt-1 block text-[15px] text-neutral-700">{t('modeDuration')}</label>
             <input
+              id="tp-minutes"
               autoFocus
               inputMode="numeric"
-              value={hh}
-              onChange={(e) => (setHh(digits(e.target.value)), setError(null))}
-              onFocus={(e) => e.target.select()}
-              className={field}
-              aria-label={mode === 'clock' ? t('hour') : t('hours')}
+              autoComplete="off"
+              value={minutes}
+              onChange={(e) => (setMinutes(e.target.value), setErrors({}))}
+              aria-invalid={!!errors.minutes}
+              aria-describedby={errors.minutes ? 'tp-minutes-err' : undefined}
+              className={`${field} mt-3 ${errors.minutes ? 'border-nofit' : 'border-transparent'}`}
             />
-            <span className="mt-1.5 block text-sm text-brand-tab">{mode === 'clock' ? t('hour') : t('hours')}</span>
-          </label>
-          <span className="pt-3 text-5xl text-brand-tab">:</span>
-          <label className="flex-1">
-            <input
-              inputMode="numeric"
-              value={mm}
-              onChange={(e) => (setMm(digits(e.target.value)), setError(null))}
-              onFocus={(e) => e.target.select()}
-              className={field}
-              aria-label={mode === 'clock' ? t('minute') : t('minutes')}
-            />
-            <span className="mt-1.5 block text-sm text-brand-tab">{mode === 'clock' ? t('minute') : t('minutes')}</span>
-          </label>
-        </div>
-        <p className="mt-2 min-h-5 text-sm text-nofit" aria-live="polite">{error}</p>
-        <div className="mt-2 flex items-center">
-          <button
-            type="button"
-            onClick={switchMode}
-            aria-label={t('switchMode')}
-            className="rounded-full p-2 text-brand-tab active:bg-brand/10"
-          >
-            {mode === 'clock' ? <Clock3 size={22} fill="currentColor" stroke="white" /> : <Timer size={22} />}
+            {errors.minutes && <p id="tp-minutes-err" className={errCls}>⚠ {errors.minutes}</p>}
+          </>
+        ) : (
+          <>
+            <p className="mt-0.5 text-[15px] text-neutral-700">{t('modeClock')}</p>
+            <div className="mt-3 flex items-start gap-3">
+              <label className="flex-1">
+                <input
+                  id="tp-hh"
+                  autoFocus
+                  inputMode="numeric"
+                  value={hh}
+                  onChange={(e) => (setHh(digits(e.target.value)), setErrors({}))}
+                  onFocus={(e) => e.target.select()}
+                  aria-invalid={!!errors.time}
+                  aria-describedby={errors.time ? 'tp-time-err' : undefined}
+                  className={`${field} ${errors.time ? 'border-nofit' : 'border-transparent'}`}
+                  aria-label={t('hour')}
+                />
+                <span className="mt-1.5 block text-sm text-brand-tab">{t('hour')}</span>
+              </label>
+              <span className="pt-3 text-5xl text-brand-tab" aria-hidden>:</span>
+              <label className="flex-1">
+                <input
+                  inputMode="numeric"
+                  value={mm}
+                  onChange={(e) => (setMm(digits(e.target.value)), setErrors({}))}
+                  onFocus={(e) => e.target.select()}
+                  aria-invalid={!!errors.time}
+                  aria-describedby={errors.time ? 'tp-time-err' : undefined}
+                  className={`${field} ${errors.time ? 'border-nofit' : 'border-transparent'}`}
+                  aria-label={t('minute')}
+                />
+                <span className="mt-1.5 block text-sm text-brand-tab">{t('minute')}</span>
+              </label>
+            </div>
+            {errors.time && <p id="tp-time-err" className={errCls}>⚠ {errors.time}</p>}
+            <label htmlFor="tp-building" className="mt-3 block text-sm font-medium text-neutral-800">{t('classBuilding')}</label>
+            <select
+              id="tp-building"
+              value={building}
+              onChange={(e) => (setBuilding(e.target.value), setErrors({}))}
+              aria-invalid={!!errors.building}
+              aria-describedby={errors.building ? 'tp-b-err' : undefined}
+              className={`mt-1 min-h-12 w-full rounded-xl border-2 bg-white px-3 text-[16px] ${errors.building ? 'border-nofit' : 'border-neutral-300'}`}
+            >
+              <option value="">{t('chooseBuilding')}</option>
+              {buildingsFor(campus).map((b) => (
+                <option key={b.id} value={b.id}>{b.name} ({b.code})</option>
+              ))}
+            </select>
+            {errors.building && <p id="tp-b-err" className={errCls}>⚠ {errors.building}</p>}
+          </>
+        )}
+
+        <div className="mt-4 flex justify-end gap-1 text-[15px] font-medium text-brand-tab">
+          <button type="button" onClick={onClose} className="min-h-11 rounded-full px-4 active:bg-brand/10">
+            {t('cancel')}
           </button>
-          <div className="ml-auto flex gap-1 text-[15px] font-medium text-brand-tab">
-            <button type="button" onClick={onClose} className="rounded-full px-4 py-2 active:bg-brand/10">
-              {t('cancel')}
-            </button>
-            <button type="submit" className="rounded-full px-4 py-2 active:bg-brand/10">
-              {t('ok')}
-            </button>
-          </div>
+          <button type="submit" className="min-h-11 rounded-full px-4 active:bg-brand/10">
+            {t('ok')}
+          </button>
         </div>
       </form>
     </Overlay>
@@ -110,12 +149,3 @@ export function TimePickerDialog({ onClose }: { onClose: () => void }) {
 }
 
 const pad = (n: number) => String(n).padStart(2, '0')
-
-function initial(mode: Mode, a: ReturnType<typeof useApp>['availability'] | null) {
-  if (mode === 'clock') {
-    if (a?.kind === 'until') return { hh: pad(Math.floor(a.at / 60)), mm: pad(a.at % 60) }
-    return { hh: pad((getNow().getHours() + 1) % 24), mm: '00' }
-  }
-  if (a?.kind === 'duration') return { hh: pad(Math.floor(a.minutes / 60)), mm: pad(a.minutes % 60) }
-  return { hh: '01', mm: '00' }
-}
