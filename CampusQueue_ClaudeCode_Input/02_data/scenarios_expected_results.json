@@ -1,0 +1,59 @@
+[
+  {
+    "task": "T1",
+    "now": "Tue 13:00",
+    "from": "JMSB, floor 0",
+    "to": "CL (class 13:30)",
+    "available": 30,
+    "service": "birks",
+    "best": 15,
+    "worst": 20,
+    "verdict": "Fits"
+  },
+  {
+    "task": "T2",
+    "now": "Tue 12:10",
+    "from": "JMSB, floor 0",
+    "to": "H (lab 12:30)",
+    "available": 20,
+    "service": "timhortons",
+    "best": 14,
+    "worst": 25,
+    "verdict": "Uncertain",
+    "expectedAlternative": "lbcafe"
+  },
+  {
+    "task": "T2-alt",
+    "now": "Tue 12:10",
+    "from": "JMSB, floor 0",
+    "to": "H (lab 12:30)",
+    "available": 20,
+    "service": "lbcafe",
+    "best": 11,
+    "worst": 13,
+    "verdict": "Fits"
+  },
+  {
+    "task": "extra",
+    "now": "Tue 14:00",
+    "from": "H, floor 0",
+    "to": "H",
+    "available": 60,
+    "service": "advisor",
+    "best": 40,
+    "worst": 50,
+    "verdict": "Fits"
+  },
+  {
+    "task": "T3",
+    "now": "Tue 12:00",
+    "from": "JMSB, floor 0",
+    "to": "JMSB",
+    "available": 45,
+    "service": "health",
+    "best": 53,
+    "worst": 83,
+    "verdict": "Doesn't fit",
+    "expectedAnswer": "Wait 30–60 min · AI prediction from past weeks · updated 12 min ago"
+  }
+]

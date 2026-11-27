@@ -1,0 +1,37 @@
+[
+  {
+    "code": "JMSB",
+    "name": "John Molson Building",
+    "campus": "SGW"
+  },
+  {
+    "code": "LB",
+    "name": "J.W. McConnell (LB) Building",
+    "campus": "SGW"
+  },
+  {
+    "code": "H",
+    "name": "Hall Building",
+    "campus": "SGW"
+  },
+  {
+    "code": "CL",
+    "name": "CL Building",
+    "campus": "SGW"
+  },
+  {
+    "code": "EV",
+    "name": "EV Building",
+    "campus": "SGW"
+  },
+  {
+    "code": "GM",
+    "name": "GM Building",
+    "campus": "SGW"
+  },
+  {
+    "code": "AD",
+    "name": "Administration Building",
+    "campus": "LOY"
+  }
+]
