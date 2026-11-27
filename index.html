@@ -1,30 +1,18 @@
 <!doctype html>
 <html lang="en">
-<head>
-  <meta charset="utf-8">
-  <meta name="viewport" content="width=device-width, initial-scale=1">
-  <title>CampusQueue</title>
-  <meta name="description" content="CampusQueue Version 1: does a campus service visit fit before your next class?">
-  <link rel="icon" href="data:,">
-  <link rel="stylesheet" href="styles/main.css">
-</head>
-<body>
-  <a class="skip" href="#main">Skip to main content</a>
-  <div class="statusbar"><span id="clock" aria-label="Simulated time"></span><span>Fictional sample data</span></div>
-  <main id="main" tabindex="-1"><p class="pad">Loading…</p></main>
-  <footer class="foot">
-    <p>Sample prototype for learning and educational purposes. Times and estimates are simulated.</p>
-    <p><strong>CampusQueue · Version 1</strong></p>
-    <button type="button" id="demo-toggle" class="btn-link" aria-expanded="false" aria-controls="demo">Demo controls</button>
-    <section id="demo" class="demo" hidden aria-label="Demo controls"></section>
-  </footer>
-  <nav class="tabs" aria-label="Main">
-    <a href="#/" data-tab="home"><span aria-hidden="true" class="ic">⌂</span><span data-i18n="Home">Home</span></a>
-    <a href="#/shuttle" data-tab="shuttle"><span aria-hidden="true" class="ic">⇄</span><span data-i18n="Shuttle">Shuttle</span></a>
-    <a href="#/maps" data-tab="maps"><span aria-hidden="true" class="ic">⌖</span><span data-i18n="Maps">Maps</span></a>
-  </nav>
-  <div id="toast" class="toast" role="status" aria-live="polite"></div>
-  <dialog id="sheet" class="sheet" aria-labelledby="sheet-title"></dialog>
-  <script type="module" src="src/main.js"></script>
-</body>
+  <head>
+    <meta charset="UTF-8" />
+    <link rel="icon" type="image/svg+xml" href="/favicon.svg" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#3F4FB8" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700&family=Roboto:wght@400;500;700&display=swap" rel="stylesheet" />
+    <title>CampusQueue</title>
+  </head>
+  <body>
+    <div id="root"></div>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
 </html>
