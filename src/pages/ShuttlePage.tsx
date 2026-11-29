@@ -58,7 +58,7 @@ export function ShuttlePage() {
 
 /** "Next departures" with on time / delayed in words (spec M27). */
 function NextDepartures() {
-  const { t, now } = useApp()
+  const { t, now, settings } = useApp()
   const cur = Math.floor(minutesOfDay(now))
   const block = (c: 'SGW' | 'LOY', deps: string[]) => {
     const next = deps
@@ -72,7 +72,7 @@ function NextDepartures() {
           <ul>
             {next.map((d) => (
               <li key={d.m} className="flex justify-between py-1 text-[16px]">
-                <span>{formatTime(d.m)} · {d.delay ? t('delayed', { n: d.delay }) : t('onTime')}</span>
+                <span>{formatTime(d.m, settings.lang)} · {d.delay ? t('delayed', { n: d.delay }) : t('onTime')}</span>
                 <strong>{t('inMin', { n: d.m + d.delay - cur })}</strong>
               </li>
             ))}
@@ -88,7 +88,7 @@ function NextDepartures() {
       <h2 className="text-[19px] font-medium">{t('nextDepartures')}</h2>
       {block('SGW', SGW_DEPARTURES)}
       {block('LOY', LOY_DEPARTURES)}
-      <p className="mt-2 text-sm text-neutral-600">{t('positionSimulated')} · 30 min · Mon–Fri</p>
+      <p className="mt-2 text-sm text-neutral-600">{t('positionSimulated')} · {t('shuttleMeta')}</p>
     </Card>
   )
 }

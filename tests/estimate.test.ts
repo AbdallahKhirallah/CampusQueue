@@ -86,8 +86,13 @@ test('No time set → estimates but no verdict (M1)', () => {
   const r = ev('birks', ctx('13:00', 'MB', 'CL', null))
   assert.deepEqual([r.worst, r.status], [20, null])
 })
-test('Missing EV–CL walking time → no verdict, no guess', () => {
-  const r = ev('advisor', ctx('14:00', 'MB', 'CL', 60))
+test('R1-09: advisor gets a verdict with To = CL (EV ↔ CL = 4 min)', () => {
+  check('advisor', ctx('14:00', 'MB', 'CL', 60), 42, 52, 'fits')
+  const team = ev('advisor', ctx('12:50', 'MB', 'CL', 30)) // team session: arrives before 2:00 PM opening
+  assert.deepEqual([team.noRoute, team.closed, team.status], [false, true, 'nofit'])
+})
+test('A missing walking time → no verdict, no guess', () => {
+  const r = C.evaluate(byId('advisor'), byId('advisor').wait, { ...ctx('14:00', 'MB', 'CL', 60), walk: C.makeWalk([]) })
   assert.deepEqual([r.noRoute, r.status], [true, null])
 })
 test('Drift stays inside the original range', () => {
@@ -99,4 +104,44 @@ test('Drift stays inside the original range', () => {
 test('formatTime', () => {
   assert.equal(C.formatTime(780), '1:00 PM')
   assert.equal(C.formatTime(0), '12:00 AM')
+})
+
+// ---- Version 2 ----
+import { PRESETS } from '../src/lib/presets.ts'
+
+/** Values a participant sees for a preset after `k` refreshes (what AppProvider computes). */
+const presetSnapshot = (key: string, k: number, testSession: boolean) => {
+  const p = PRESETS[key]
+  const c: C.RouteContext = { available: p.available, from: { building: p.from, floor: p.fromFloor, campus: 'SGW' }, to: p.to, day: p.day, minutes: C.hhmm(p.time), walk }
+  return SERVICES.map((s) => {
+    const r = C.evaluate(s, C.refreshedWait(s.wait, k, testSession), c)
+    return [s.id, r.best, r.worst, r.status, r.reason]
+  })
+}
+
+test('R1-04: loading the test preset twice gives identical values (and refreshes do not change them)', () => {
+  for (const key of ['TEAM', 'T1', 'T2', 'T3']) {
+    const first = presetSnapshot(key, 0, true)
+    assert.deepEqual(presetSnapshot(key, 0, true), first, `${key}: second load`)
+    for (let k = 1; k <= 6; k++) assert.deepEqual(presetSnapshot(key, k, true), first, `${key}: refresh ${k}`)
+  }
+})
+test('R1-04: drift only with the live clock, and it stays inside the sample range', () => {
+  assert.deepEqual(C.refreshedWait([6, 17], 1, true), [6, 17])
+  assert.notDeepEqual(C.refreshedWait([6, 17], 1, false), [6, 17])
+})
+test('R1-03: a typed 1:15 at 12:50 PM means 1:15 PM (25 min); 13:15 and future AM times unchanged', () => {
+  const now = C.hhmm('12:50')
+  assert.equal(C.resolveClassStart(1, 15, now) - now, 25)
+  assert.equal(C.resolveClassStart(13, 15, now), C.hhmm('13:15'))
+  assert.equal(C.resolveClassStart(9, 0, C.hhmm('08:00')), C.hhmm('09:00'))
+  assert.equal(C.resolveClassStart(12, 30, now), C.hhmm('12:30')) // noon is not shifted → "already passed" (M8)
+})
+test('R1-08: calculated messages in French', () => {
+  const fr = (id: string, c: C.RouteContext) => C.evaluate(byId(id), byId(id).wait, { ...c, lang: 'fr' })
+  assert.equal(fr('birks', ctx('13:00', 'MB', 'CL', 30)).reason, 'Même dans le pire cas, cela prend 20 min. Vous avez 30 min.')
+  assert.equal(fr('advisor', ctx('14:00', 'H', 'H', 60, 3)).reason, 'Fermé aujourd’hui. Prochaines heures de bureau : jeudi à 14 h.')
+  assert.deepEqual(C.validateMinutes('abc', 'fr'), { error: 'Utilisez seulement des chiffres, par exemple 30.' })
+  assert.equal(C.validateNextClass(C.hhmm('12:30'), 'CL', C.hhmm('13:00'), 'fr').time, 'Cette heure est déjà passée. Entrez une heure après 13 h.')
+  assert.equal(C.staleMessage(75, 'fr'), 'Cette estimation date de plus d’une heure (mise à jour il y a 75 min) et peut être inexacte.')
 })

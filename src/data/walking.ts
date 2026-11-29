@@ -1,7 +1,7 @@
 /**
  * Walking minutes between building entrances (ground floor), from the team's input package
  * (02_data/walking_times.json). Symmetric; same building = 0. JMSB uses the id "MB".
- * Note: the package has no EV ↔ CL value, so that route shows no verdict.
+ * R1-09: EV ↔ CL = 4 min added in Version 2 (team-supplied sample value; known issue I1-01).
  */
 export const WALK_PAIRS: [string, string, number][] = [
   ['MB', 'LB', 3],
@@ -18,4 +18,5 @@ export const WALK_PAIRS: [string, string, number][] = [
   ['LB', 'GM', 3],
   ['GM', 'CL', 5],
   ['GM', 'EV', 3],
+  ['EV', 'CL', 4], // R1-09
 ]

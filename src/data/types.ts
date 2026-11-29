@@ -5,8 +5,12 @@ export interface Building {
   id: string
   code: string
   name: string
+  /** R1-08: French name, when it differs. */
+  nameFr?: string
   campus: Campus
   pos: LatLng
+  /** R1-05: highest floor above ground (sample value). Floors offered: ground … floors. */
+  floors: number
 }
 
 /** Day numbers follow Date#getDay(): 0 = Sunday … 6 = Saturday. */
@@ -23,6 +27,9 @@ export interface Service {
   id: string
   name: string
   shortName?: string
+  /** R1-08: French names, when they differ. */
+  nameFr?: string
+  shortNameFr?: string
   /** Fictional name ("sample name"), e.g. LB Café. */
   fictional?: boolean
   campus: Campus

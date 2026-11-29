@@ -2,6 +2,8 @@ import { buildingById } from '../data/buildings'
 import type { Building, Service } from '../data/types'
 import type { T } from './i18n'
 
+type Nm = (x: { name: string; nameFr?: string }) => string
+
 /** Numbered text walking directions with floors (shown under the map; works without seeing the map). */
 export function directions(
   service: Service,
@@ -9,21 +11,22 @@ export function directions(
   fromFloor: number,
   walkMin: number | null,
   t: T,
+  nm: Nm = (x) => x.name,
 ): string[] {
   const target = buildingById(service.building)
-  const tName = target?.name ?? service.location
+  const tName = target ? nm(target) : service.location
   if (!from) return [t('enterWhere')]
-  if (from.campus !== service.campus) return [t('otherCampusDir', { s: service.name, c: service.campus === 'LOY' ? 'Loyola' : 'SGW' })]
+  if (from.campus !== service.campus) return [t('otherCampusDir', { s: nm(service), c: service.campus === 'LOY' ? 'Loyola' : 'SGW' })]
   const floorText = service.floor === 0 ? t('dirGround') : t('dirFloor', { n: service.floor })
   const steps: string[] = []
   if (from.id === service.building) {
-    steps.push(t('dirSame', { b: from.name, s: service.name }))
-    steps.push(t('dirEnter', { b: tName, s: service.name, f: floorText }))
+    steps.push(t('dirSame', { b: nm(from), s: nm(service) }))
+    steps.push(t('dirEnter', { b: tName, s: nm(service), f: floorText }))
     return steps
   }
-  if (fromFloor > 0) steps.push(t('dirStairs', { n: fromFloor, b: from.name }))
-  steps.push(t('dirLeave', { b: from.name }))
+  if (fromFloor > 0) steps.push(t('dirStairs', { n: fromFloor, b: nm(from) }))
+  steps.push(t('dirLeave', { b: nm(from) }))
   steps.push(walkMin === null ? `${t('dirWalk', { b: tName, n: '?' })} (${t('noRoute')})` : t('dirWalk', { b: tName, n: walkMin }))
-  steps.push(t('dirEnter', { b: tName, s: service.name, f: floorText }))
+  steps.push(t('dirEnter', { b: tName, s: nm(service), f: floorText }))
   return steps
 }

@@ -25,6 +25,8 @@ export interface AppState {
   settings: Settings
   saveSettings: (s: Settings) => void
   t: ReturnType<typeof makeT>['t']
+  /** R1-08: name of a service or building in the selected language. */
+  nm: (x: Named, short?: boolean) => string
   list: ReturnType<typeof makeT>['list']
 
   campus: Campus
@@ -58,6 +60,13 @@ export interface AppState {
 
   toast: { id: number; message: string } | null
   showToast: (message: string) => void
+}
+
+export interface Named {
+  name: string
+  nameFr?: string
+  shortName?: string
+  shortNameFr?: string
 }
 
 export const AppContext = createContext<AppState | null>(null)

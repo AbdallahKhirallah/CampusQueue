@@ -7,7 +7,7 @@ const RANGES = ['0–5', '5–10', '10–20', '20–40', '40+']
 
 /** Report the actual wait (M18 / M19). Simulated: nothing leaves the browser. */
 export function ReportWaitSheet({ service, onClose }: { service: Service; onClose: () => void }) {
-  const { t, showToast, demo, setDemo } = useApp()
+  const { t, nm, showToast, demo, setDemo } = useApp()
   const [choice, setChoice] = useState<string | null>(null)
   const [sending, setSending] = useState(false)
   const [failed, setFailed] = useState(false)
@@ -31,7 +31,7 @@ export function ReportWaitSheet({ service, onClose }: { service: Service; onClos
     <BottomSheet onClose={onClose} label={t('reportTitle')}>
       <h2 className="text-2xl font-semibold">{t('reportTitle')}</h2>
       <fieldset className="mt-2">
-        <legend className="text-[15px] text-neutral-700">{t('reportHint', { s: service.name })}</legend>
+        <legend className="text-[15px] text-neutral-700">{t('reportHint', { s: nm(service) })}</legend>
         <div className="mt-4 flex flex-wrap gap-2">
           {RANGES.map((r) => (
             <button

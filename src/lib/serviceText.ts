@@ -21,3 +21,7 @@ export const statusLine = (service: Service, ev: Evaluation, now: Date, t: T, la
   if (ev.noRoute) return `${openPart} · ${t('noRoute')}`
   return `${openPart} · ${t('worstCase', { n: ev.worst })}`
 }
+
+/** R1-02: source of the wait estimate, labelled as simulated. */
+export const sourceText = (service: Service, t: T) =>
+  service.estimate.source === 'Posted by staff' ? t('sourceStaff') : t('sourceAI')

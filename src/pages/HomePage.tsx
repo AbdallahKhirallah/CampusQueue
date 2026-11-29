@@ -2,12 +2,14 @@ import { RefreshCw, Search, Settings } from 'lucide-react'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CampusToggle } from '../components/CampusToggle'
+import { Collapsible } from '../components/Collapsible'
 import { DemoPanel } from '../components/DemoPanel'
 import { FitBadge } from '../components/FitBadge'
 import { RouteInputs } from '../components/RouteInputs'
 import { ServiceRow } from '../components/ServiceRow'
 import { SettingsSheet } from '../components/SettingsSheet'
 import { TimeSelector } from '../components/TimeSelector'
+import { buildingById } from '../data/buildings'
 import { SERVICES } from '../data/services'
 import type { Category } from '../data/types'
 import { formatTime } from '../lib/estimate'
@@ -22,7 +24,7 @@ const CATS: { id: Category | 'all'; key: 'catAll' | 'catFood' | 'catAdmin' | 'ca
 ]
 
 export function HomePage() {
-  const { t, campus, refresh, refreshing, loadError, lastUpdate, saved, evaluate } = useApp()
+  const { t, nm, settings, campus, refresh, refreshing, loadError, lastUpdate, saved, evaluate } = useApp()
   const [query, setQuery] = useState('')
   const [cat, setCat] = useState<Category | 'all'>('all')
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -32,7 +34,7 @@ export function HomePage() {
   const services = SERVICES.filter(
     (s) =>
       (cat === 'all' || s.category === cat) &&
-      (!q || s.name.toLowerCase().includes(q) || s.location.toLowerCase().includes(q) || s.building.toLowerCase().includes(q)),
+      (!q || [s.name, s.nameFr ?? '', s.location, buildingById(s.building)?.nameFr ?? '', s.building].some((x) => x.toLowerCase().includes(q))),
   ).sort((a, b) => Number(a.campus !== campus) - Number(b.campus !== campus))
   const savedServices = SERVICES.filter((s) => saved.includes(s.id))
 
@@ -85,7 +87,7 @@ export function HomePage() {
 
         {loadError && (
           <div role="alert" className="flex items-center justify-between gap-3 rounded-xl bg-nofit-banner px-4 py-3 text-[15px] text-nofit-accent">
-            <span>{t('loadError', { t: formatTime(lastUpdate.getHours() * 60 + lastUpdate.getMinutes()) })}</span>
+            <span>{t('loadError', { t: formatTime(lastUpdate.getHours() * 60 + lastUpdate.getMinutes(), settings.lang) })}</span>
             <button onClick={refresh} className="min-h-11 shrink-0 rounded-lg border border-current px-4 font-semibold">{t('retry')}</button>
           </div>
         )}
@@ -115,20 +117,22 @@ export function HomePage() {
           )}
         </section>
 
+        {/* R1-06: secondary content is collapsed behind a clear heading. */}
         {savedServices.length > 0 && (
-          <section aria-labelledby="saved-h">
-            <h2 id="saved-h" className="mb-1 text-[17px] font-semibold">{t('savedVisits')}</h2>
-            <ul className="divide-y divide-neutral-200 rounded-xl border border-neutral-200 px-4">
-              {savedServices.map((s) => (
-                <li key={s.id}>
-                  <Link to={`/service/${s.id}`} className="flex min-h-12 items-center justify-between gap-3 py-2 text-[16px]">
-                    {s.name}
-                    <FitBadge status={evaluate(s).status} />
-                  </Link>
-                </li>
-              ))}
-            </ul>
-          </section>
+          <div className="rounded-xl border border-neutral-200 px-4">
+            <Collapsible title={t('savedCount', { n: savedServices.length })}>
+              <ul className="divide-y divide-neutral-200">
+                {savedServices.map((s) => (
+                  <li key={s.id}>
+                    <Link to={`/service/${s.id}`} className="flex min-h-12 items-center justify-between gap-3 py-2 text-[16px]">
+                      {nm(s)}
+                      <FitBadge status={evaluate(s).status} />
+                    </Link>
+                  </li>
+                ))}
+              </ul>
+            </Collapsible>
+          </div>
         )}
 
         <DemoPanel />

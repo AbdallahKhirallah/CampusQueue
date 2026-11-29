@@ -4,6 +4,7 @@
  * can be unit-tested with `node --test`.
  */
 import type { Campus, HoursRule, Service } from '../data/types'
+import { makeT, type Lang } from './i18n.ts'
 
 export type FitStatus = 'fits' | 'maybe' | 'nofit'
 
@@ -15,6 +16,8 @@ export interface RouteContext {
   day: number // 0 = Sunday
   minutes: number // minutes since midnight
   walk: (a: string, b: string) => number | null
+  /** Language of the reason and closed messages (R1-08). Default 'en'. */
+  lang?: Lang
 }
 
 export interface Evaluation {
@@ -35,18 +38,18 @@ export interface Evaluation {
   available: number | null
 }
 
-const DAY_NAMES = ['Sunday', 'Monday', 'Tuesday', 'Wednesday', 'Thursday', 'Friday', 'Saturday']
 
 export const hhmm = (s: string) => {
   const [h, m] = s.split(':').map(Number)
   return h * 60 + m
 }
 
-/** 780 → "1:00 PM" (format used in the spec's messages). */
-export const formatTime = (minutes: number) => {
+/** 780 → "1:00 PM" (format used in the spec's messages); FR → "13 h". */
+export const formatTime = (minutes: number, lang: Lang = 'en') => {
   const total = Math.floor(minutes) % 1440
   const h = Math.floor(total / 60)
   const m = total % 60
+  if (lang === 'fr') return m ? `${h} h ${String(m).padStart(2, '0')}` : `${h} h`
   return `${h % 12 === 0 ? 12 : h % 12}:${String(m).padStart(2, '0')} ${h < 12 ? 'AM' : 'PM'}`
 }
 
@@ -73,22 +76,25 @@ function nextOpening(service: Service, day: number) {
   return null
 }
 
-function nextText(service: Service, day: number) {
+function nextText(service: Service, day: number, lang: Lang) {
+  const { t, list } = makeT(lang)
   const n = nextOpening(service, day)
   if (!n) return ''
-  const t = formatTime(n.open)
-  if (service.category === 'advising') return `Next office hours: ${DAY_NAMES[n.day]} at ${t}.`
-  return n.offset === 1 ? `Next open tomorrow at ${t}.` : `Next open ${DAY_NAMES[n.day]} at ${t}.`
+  const time = formatTime(n.open, lang)
+  const d = list('dayNamesFull')[n.day]
+  if (service.category === 'advising') return t('nextOfficeHours', { d, t: time })
+  return n.offset === 1 ? t('nextTomorrow', { t: time }) : t('nextDay', { d, t: time })
 }
 
 /** Closed rule at arrival: not open that day, arrival before opening, or arrival not before closing. */
-export function closedAtArrival(service: Service, day: number, arrival: number): string | null {
+export function closedAtArrival(service: Service, day: number, arrival: number, lang: Lang = 'en'): string | null {
+  const { t } = makeT(lang)
   const r = hoursOn(service.hours, day)
-  if (!r) return `Closed today. ${nextText(service, day)}`
+  if (!r) return t('closedToday', { next: nextText(service, day, lang) })
   const open = hhmm(r.open)
   const close = hhmm(r.close)
-  if (arrival < open) return `Opens at ${formatTime(open)}. You would arrive before it opens.`
-  if (arrival >= close) return `Closes at ${formatTime(close)}. ${nextText(service, day)}`
+  if (arrival < open) return t('opensArrive', { t: formatTime(open, lang) })
+  if (arrival >= close) return t('closesAtNext', { t: formatTime(close, lang), next: nextText(service, day, lang) })
   return null
 }
 
@@ -107,14 +113,16 @@ export function evaluate(service: Service, wait: [number, number], ctx: RouteCon
   const walkTo = w1 + floorPenalty
   const best = roundUp(walkTo + wait[0] + service.service[0] + w2)
   const worst = roundUp(walkTo + wait[1] + service.service[1] + w2)
-  const closedMessage = closedAtArrival(service, ctx.day, ctx.minutes + walkTo)
+  const lang = ctx.lang ?? 'en'
+  const { t } = makeT(lang)
+  const closedMessage = closedAtArrival(service, ctx.day, ctx.minutes + walkTo, lang)
   const ev: Evaluation = { ...base, walkTo, walkBack: w2, floorPenalty, best, worst }
   const a = ctx.available
   if (closedMessage) return { ...ev, status: 'nofit', reason: closedMessage, closed: true }
   if (a === null) return ev
-  if (worst <= a) return { ...ev, status: 'fits', reason: `Even in the worst case this takes ${worst} min. You have ${a}.` }
-  if (best <= a) return { ...ev, status: 'maybe', reason: `Fits only if the wait is short. Worst case ${worst} of ${a} min.` }
-  return { ...ev, status: 'nofit', reason: `Even the best case takes ${best} min. You have ${a}.` }
+  if (worst <= a) return { ...ev, status: 'fits', reason: t('reasonFits', { w: worst, a }) }
+  if (best <= a) return { ...ev, status: 'maybe', reason: t('reasonMaybe', { w: worst, a }) }
+  return { ...ev, status: 'nofit', reason: t('reasonNofit', { b: best, a }) }
 }
 
 /** "Try instead": same category and campus, open, not the current one; Fits first, then Uncertain, by worst case. */
@@ -128,28 +136,47 @@ export function alternatives(all: Service[], current: Service, evalFn: (s: Servi
 }
 
 /** "Other" minutes field (M3–M7). 240 is valid. */
-export function validateMinutes(raw: string): { value: number } | { error: string } {
+export function validateMinutes(raw: string, lang: Lang = 'en'): { value: number } | { error: string } {
+  const { t } = makeT(lang)
   const s = (raw ?? '').trim()
-  if (s === '') return { error: 'Enter how many minutes you have, from 1 to 240.' }
-  if (!/^-?\d+$/.test(s)) return { error: 'Use numbers only, for example 30.' }
+  if (s === '') return { error: t('errMinEmpty') }
+  if (!/^-?\d+$/.test(s)) return { error: t('errMinNumbers') }
   const n = Number(s)
-  if (n < 1) return { error: 'Enter at least 1 minute.' }
-  if (n > 240) return { error: 'Enter 240 minutes or less.' }
+  if (n < 1) return { error: t('errMinLow') }
+  if (n > 240) return { error: t('errMinHigh') }
   return { value: n }
 }
 
 /** Next-class time (M8) and building (M9). */
-export function validateNextClass(start: number | null, building: string | null, now: number) {
+export function validateNextClass(start: number | null, building: string | null, now: number, lang: Lang = 'en') {
+  const { t } = makeT(lang)
   const errors: { time?: string; building?: string } = {}
-  if (start === null) errors.time = 'Enter the start time of your next class.'
-  else if (start <= Math.floor(now)) errors.time = `That time has already passed. Enter a time after ${formatTime(now)}.`
-  if (!building) errors.building = 'Choose the building of your next class.'
+  if (start === null) errors.time = t('errClassTime')
+  else if (start <= Math.floor(now)) errors.time = t('errClassPast', { t: formatTime(now, lang) })
+  if (!building) errors.building = t('errClassBuilding')
   return errors
 }
 
+/**
+ * R1-03: a class start typed as 1:15 means 1:15 PM when 1:15 AM has already passed and 1:15 PM has not
+ * (24 h fields, but students say "1:15"). The converted time is shown before saving.
+ */
+export function resolveClassStart(h: number, m: number, now: number): number {
+  const start = h * 60 + m
+  if (h >= 1 && h < 12 && start <= Math.floor(now) && start + 720 > Math.floor(now)) return start + 720
+  return start
+}
+
 /** Old-estimate warning (M14), only when it is really true. */
-export const staleMessage = (minutesAgo: number) =>
-  minutesAgo > 60 ? `This estimate is over an hour old (updated ${Math.floor(minutesAgo)} min ago) and may be wrong.` : null
+export const staleMessage = (minutesAgo: number, lang: Lang = 'en') =>
+  minutesAgo > 60 ? makeT(lang).t('staleMsg', { n: Math.floor(minutesAgo) }) : null
+
+/**
+ * R1-04: waits after the k-th refresh. Test sessions (preset, ?time= test link or paused clock) always use the
+ * sample values, so every participant and every load sees the same numbers. Drift only with the live clock.
+ */
+export const refreshedWait = (base: [number, number], k: number, testSession: boolean): [number, number] =>
+  testSession ? base : drift(base, k)
 
 /** Simulated drift on refresh, staying within the original range. k = refresh count. */
 export function drift(base: [number, number], k: number): [number, number] {

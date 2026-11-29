@@ -12,6 +12,8 @@ const loadedAt = Date.now()
 const params = new URLSearchParams(window.location.search)
 export const CLOCK_PAUSED = params.get('paused') === '1'
 export const CLOCK_SPEED = Math.max(1, Number(params.get('speed')) || 1)
+/** R1-04: a test session (preset, ?time= test link or paused clock) shows the same values on every load and refresh. */
+export const TEST_SESSION = CLOCK_PAUSED || !!ACTIVE_PRESET || params.has('time')
 const startClock: Date = (() => {
   const d = new Date(loadedAt)
   d.setSeconds(0, 0)

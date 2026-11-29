@@ -6,7 +6,7 @@ import { useApp } from '../state/context'
 import { FitBadge } from './FitBadge'
 
 export function ServiceRow({ service }: { service: Service }) {
-  const { evaluate, t, settings, saved, now, changed } = useApp()
+  const { evaluate, t, nm, settings, saved, now, changed } = useApp()
   const ev = evaluate(service)
   return (
     <li>
@@ -17,7 +17,7 @@ export function ServiceRow({ service }: { service: Service }) {
         <div className="min-w-0 flex-1">
           <p className="flex items-center gap-1.5 text-[17px] font-semibold">
             <span>
-              {service.name}
+              {nm(service)}
               {service.fictional && <span className="ml-1 text-sm font-normal text-neutral-600">{t('sampleName')}</span>}
             </span>
             {saved.includes(service.id) && (

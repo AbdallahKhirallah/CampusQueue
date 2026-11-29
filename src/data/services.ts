@@ -3,11 +3,12 @@ import type { Service } from './types'
 const MON_FRI = [1, 2, 3, 4, 5]
 const AI = 'AI prediction from past weeks'
 
-/** The six services in the team's input package (02_data/services.json). All values are fictional sample data. */
+/** The six services in the team's input package (02_data/services.json), plus two food services added in Version 2 (R1-07). All values are fictional sample data. */
 export const SERVICES: Service[] = [
   {
     id: 'birks',
     name: 'Birks Student Service Centre',
+    nameFr: 'Centre de services aux étudiants Birks',
     shortName: 'Birks',
     campus: 'SGW',
     category: 'admin',
@@ -38,6 +39,7 @@ export const SERVICES: Service[] = [
   {
     id: 'lbcafe',
     name: 'LB Café',
+    nameFr: 'Café LB',
     fictional: true,
     campus: 'SGW',
     category: 'food',
@@ -50,9 +52,43 @@ export const SERVICES: Service[] = [
     service: [3, 3],
     estimate: { source: AI, updatedMinutesAgo: 4 },
   },
+  // R1-07: two more SGW food options (fictional names, sample data).
+  {
+    id: 'evsnack',
+    name: 'EV Snack Bar',
+    nameFr: 'Casse-croûte EV',
+    fictional: true,
+    campus: 'SGW',
+    category: 'food',
+    building: 'EV',
+    floor: 1,
+    location: 'EV Building',
+    pos: { lat: 45.49548, lng: -73.57795 },
+    hours: [{ days: MON_FRI, open: '08:00', close: '18:00' }],
+    wait: [5, 12],
+    service: [3, 4],
+    estimate: { source: AI, updatedMinutesAgo: 5 },
+  },
+  {
+    id: 'gmdeli',
+    name: 'GM Deli',
+    nameFr: 'Délicatessen GM',
+    fictional: true,
+    campus: 'SGW',
+    category: 'food',
+    building: 'GM',
+    floor: 0,
+    location: 'GM Building',
+    pos: { lat: 45.49590, lng: -73.57895 },
+    hours: [{ days: MON_FRI, open: '07:30', close: '15:30' }],
+    wait: [4, 9],
+    service: [2, 3],
+    estimate: { source: AI, updatedMinutesAgo: 9 },
+  },
   {
     id: 'advisor',
     name: 'Academic advisor',
+    nameFr: 'Conseiller pédagogique',
     campus: 'SGW',
     category: 'advising',
     building: 'EV',
@@ -67,6 +103,8 @@ export const SERVICES: Service[] = [
   {
     id: 'health',
     name: 'Health Services (walk-in)',
+    nameFr: 'Services de santé (sans rendez-vous)',
+    shortNameFr: 'Services de santé',
     shortName: 'Health Services',
     campus: 'SGW',
     category: 'health',
@@ -85,6 +123,7 @@ export const SERVICES: Service[] = [
   {
     id: 'loyolacafe',
     name: 'Loyola Café',
+    nameFr: 'Café Loyola',
     fictional: true,
     campus: 'LOY',
     category: 'food',

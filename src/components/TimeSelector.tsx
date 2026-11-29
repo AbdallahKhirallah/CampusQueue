@@ -7,13 +7,13 @@ import { TimePickerDialog } from './TimePickerDialog'
 const PRESETS = [15, 30, 45]
 
 export function TimeSelector() {
-  const { t, availability, setAvailability, availableMinutes, now, lastUpdate } = useApp()
+  const { t, settings, availability, setAvailability, availableMinutes, now, lastUpdate } = useApp()
   const [picker, setPicker] = useState<'minutes' | 'clock' | null>(null)
   const nowMin = now.getHours() * 60 + now.getMinutes()
 
   const custom =
     availability.kind === 'until'
-      ? t('classAt', { t: formatTime(availability.at) })
+      ? t('classAt', { t: formatTime(availability.at, settings.lang) })
       : availability.kind === 'duration'
         ? t('min', { n: availability.minutes })
         : null
@@ -62,7 +62,7 @@ export function TimeSelector() {
       <p className="mt-1 text-[15px]">
         {availableMinutes === null ? <span className="text-neutral-600">{t('noTime')}</span> : <strong>{t('minLeft', { n: availableMinutes })}</strong>}
       </p>
-      <p className="text-sm text-neutral-600">{t('updatedLine', { t: formatTime(lastUpdate.getHours() * 60 + lastUpdate.getMinutes()) })}</p>
+      <p className="text-sm text-neutral-600">{t('updatedLine', { t: formatTime(lastUpdate.getHours() * 60 + lastUpdate.getMinutes(), settings.lang) })}</p>
       {picker && <TimePickerDialog mode={picker} onClose={() => setPicker(null)} />}
     </section>
   )

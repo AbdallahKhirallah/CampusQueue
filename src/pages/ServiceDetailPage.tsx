@@ -2,22 +2,21 @@ import { BookmarkCheck, CircleArrowLeft, Info, TriangleAlert } from 'lucide-reac
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Card } from '../components/Card'
-import { EstimatesSheet } from '../components/EstimatesSheet'
 import { FitBadge } from '../components/FitBadge'
 import { ReportWaitSheet } from '../components/ReportWaitSheet'
 import { StatusBanner } from '../components/StatusBanner'
 import { buildingById } from '../data/buildings'
 import { SERVICES, serviceById } from '../data/services'
 import { alternatives as findAlternatives, staleMessage } from '../lib/estimate'
-import { campusName } from '../lib/serviceText'
+import { campusName, sourceText } from '../lib/serviceText'
 import { hoursRows } from '../lib/time'
 import { useApp } from '../state/context'
 
 export function ServiceDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { t, settings, evaluate, estimateAge, from, fromFloor, to, saved, toggleSaved, showToast, availableMinutes } = useApp()
-  const [sheet, setSheet] = useState<'report' | 'estimates' | null>(null)
+  const { t, nm, settings, evaluate, estimateAge, from, fromFloor, to, saved, toggleSaved, showToast, availableMinutes } = useApp()
+  const [sheet, setSheet] = useState<'report' | null>(null)
   const service = serviceById(id)
 
   const goBack = () => ((window.history.state?.idx ?? 0) > 0 ? navigate(-1) : navigate('/'))
@@ -33,7 +32,7 @@ export function ServiceDetailPage() {
 
   const ev = evaluate(service)
   const ago = estimateAge(service.id)
-  const stale = staleMessage(ago)
+  const stale = staleMessage(ago, settings.lang)
   const isSaved = saved.includes(service.id)
   const alts = ev.status === 'maybe' || ev.status === 'nofit' ? findAlternatives(SERVICES, service, evaluate) : []
   const mins = (n: number) => t('minsValue', { n })
@@ -41,17 +40,24 @@ export function ServiceDetailPage() {
   const building = buildingById(service.building)
   const floorText = service.floor === 0 ? t('groundFloor') : t('floorN', { n: service.floor })
   const title = ev.status === 'fits' ? t('fitsSchedule') : ev.status === 'maybe' ? t('uncertain') : t('doesntFit')
+  // R1-01: verdict meaning and case definitions in plain words, with the trip's end point.
+  const dest = to ? nm(to) : t('yourClass')
+  const meaning = ev.status === 'fits' ? t('meaningFits', { b: dest }) : ev.status === 'maybe' ? t('meaningMaybe', { b: dest }) : t('meaningNofit', { b: dest })
+  const num = (x: number) => (Number.isInteger(x) ? String(x) : x.toLocaleString(settings.lang === 'fr' ? 'fr-CA' : 'en-CA'))
+  const sum = (wait: number, svc: number) => [ev.walkTo, wait, svc, ev.walkBack].map(num).join(' + ')
+  const colon = settings.lang === 'fr' ? ' :' : ':'
+  const fractional = [ev.walkTo, ev.walkBack].some((x) => !Number.isInteger(x))
 
   return (
     <div className="px-6 pt-[max(24px,env(safe-area-inset-top))] pb-10">
       <BackButton onClick={goBack} label={t('back')} />
 
       <h1 className="mt-5 text-[28px] leading-tight font-semibold tracking-tight">
-        {service.name}
+        {nm(service)}
         {service.fictional && <span className="ml-2 text-base font-normal text-neutral-600">{t('sampleName')}</span>}
       </h1>
       <div className="mt-3 grid grid-cols-2 gap-x-4 text-[16px]">
-        <p>{building?.name ?? service.location}, {floorText}</p>
+        <p>{building ? nm(building) : service.location}, {floorText}</p>
         <p>{service.campus === 'SGW' ? t('campusNameSGW') : t('campusNameLOY')}</p>
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-x-4 px-4 text-[16px] leading-snug">
@@ -67,7 +73,17 @@ export function ServiceDetailPage() {
       {/* 1. Verdict and reason */}
       {ev.status ? (
         <StatusBanner status={ev.status} title={title}>
-          <p className="text-[16px] font-semibold">{ev.reason}</p>
+          {ev.closed ? (
+            <p className="text-[16px] font-semibold">{ev.reason}</p>
+          ) : (
+            <>
+              <p className="text-[16px] font-semibold">{meaning}</p>
+              <p className="mt-1.5 text-[15px] leading-snug">
+                {ev.status === 'nofit' ? t('defBest', { n: ev.best }) : t('defWorst', { n: ev.worst, b: dest })}{' '}
+                {availableMinutes !== null && t('youHaveN', { n: availableMinutes })}
+              </p>
+            </>
+          )}
         </StatusBanner>
       ) : (
         <div role="status" className="rounded-2xl bg-card px-5 py-3 text-[16px]">
@@ -92,7 +108,7 @@ export function ServiceDetailPage() {
                   <li key={s.id}>
                     <Link to={`/service/${s.id}`} replace className="flex min-h-11 items-center justify-between gap-3 py-1.5 pl-2 text-[16px]">
                       <span>
-                        {s.name}
+                        {nm(s)}
                         <span className="block text-sm text-neutral-600">{t('worstCase', { n: aev.worst })}</span>
                       </span>
                       <FitBadge status={aev.status} />
@@ -113,26 +129,39 @@ export function ServiceDetailPage() {
             <dl className="space-y-3.5 text-[16px]">
               {from && (
                 <Row
-                  label={`${t('walkFromTo', { a: `${from.name}${fromFloor ? `, ${t('floorN', { n: fromFloor })}` : ''}` })}${ev.floorPenalty ? ' (+1 min stairs)' : ''}`}
+                  label={`${t('walkFromTo', { a: `${nm(from)}${fromFloor ? `, ${t('floorN', { n: fromFloor })}` : ''}` })}${ev.floorPenalty ? ` ${t('stairsExtra')}` : ''}`}
                   value={mins(ev.walkTo)}
                 />
               )}
               <Row label={t('estimatedWait')} value={range(ev.wait)} />
               <Row label={service.category === 'food' ? t('orderPickup') : t('serviceTime')} value={range(ev.service)} />
-              {to && <Row label={t('walkTo', { b: to.name })} value={mins(ev.walkBack)} />}
-              <Row label={t('bestCase')} value={mins(ev.best)} />
-              <Row label={t('worstCaseLabel')} value={mins(ev.worst)} />
+              {to && <Row label={t('walkTo', { b: nm(to) })} value={mins(ev.walkBack)} />}
+              <Row label={t('bestCase')} sub={t('withShortestWait')} value={mins(ev.best)} />
+              <Row label={t('worstCaseLabel')} sub={t('withLongestWait')} value={mins(ev.worst)} />
               {availableMinutes !== null && <Row label={t('youHave')} value={mins(availableMinutes)} />}
             </dl>
           </Card>
         )}
 
-        {/* 4. Estimate card */}
+        {/* 4. R1-02: how this is calculated, with this trip's numbers, source, age and the simulated-data note */}
         <Card>
-          <h2 className="text-[17px] font-semibold">{t('aiPrediction')}</h2>
+          <h2 className="text-[17px] font-semibold">{t('calcTitle')}</h2>
+          {!ev.otherCampus && !ev.noRoute && (
+            <div className="mt-1 space-y-1 text-[16px]">
+              <p className="text-[15px] text-neutral-700">{t('calcFormula', { b: dest })}</p>
+              <p>{t('bestCase')}{colon} {sum(ev.wait[0], ev.service[0])} = <strong>{mins(ev.best)}</strong></p>
+              <p>{t('worstCaseLabel')}{colon} {sum(ev.wait[1], ev.service[1])} = <strong>{mins(ev.worst)}</strong></p>
+              {(ev.floorPenalty > 0 || fractional) && (
+                <p className="text-sm text-neutral-600">
+                  {ev.floorPenalty > 0 && `${t('calcStairs', { n: fromFloor })}. `}
+                  {fractional && t('calcRounded')}
+                </p>
+              )}
+            </div>
+          )}
+          <h3 className="mt-3 text-[16px] font-semibold">{t('calcWaitFromTitle')}</h3>
           <dl className="mt-1 space-y-1 text-[16px]">
-            <Row label={t('waitLabel')} value={range(ev.wait)} />
-            <Row label={t('source')} value={service.estimate.source} />
+            <Row label={t('source')} value={sourceText(service, t)} stack />
             <Row label={t('lastUpdated')} value={t('minAgo', { n: ago })} />
           </dl>
           {stale && (
@@ -141,10 +170,11 @@ export function ServiceDetailPage() {
               {stale}
             </p>
           )}
-          <p className="mt-1 text-sm text-neutral-600">{t('sampleData')}</p>
-          <button onClick={() => setSheet('estimates')} className="mt-1 min-h-11 text-[16px] text-brand-tab underline underline-offset-2">
-            {t('howEstimates')}
-          </button>
+          <div className="mt-2 space-y-1.5 text-[15px] leading-snug text-neutral-700">
+            <p>{service.estimate.source === 'Posted by staff' ? t('waitFromStaff', { r: range(ev.wait) }) : t('waitFromAI', { r: range(ev.wait) })}</p>
+            <p>{t('calcUpdated', { n: ago })}</p>
+            <p className="font-semibold">{t('calcSimulated')}</p>
+          </div>
         </Card>
 
         {/* 5. Always: final decision note */}
@@ -183,7 +213,6 @@ export function ServiceDetailPage() {
       </div>
 
       {sheet === 'report' && <ReportWaitSheet service={service} onClose={() => setSheet(null)} />}
-      {sheet === 'estimates' && <EstimatesSheet onClose={() => setSheet(null)} />}
     </div>
   )
 }
@@ -196,10 +225,21 @@ function BackButton({ onClick, label }: { onClick: () => void; label: string }) 
   )
 }
 
-function Row({ label, value }: { label: string; value: string }) {
+function Row({ label, value, sub, stack }: { label: string; value: string; sub?: string; stack?: boolean }) {
+  if (stack) {
+    return (
+      <div className="pl-1">
+        <dt>{label}</dt>
+        <dd className="font-semibold">{value}</dd>
+      </div>
+    )
+  }
   return (
     <div className="flex items-baseline justify-between gap-3 pl-1">
-      <dt>{label}</dt>
+      <dt>
+        {label}
+        {sub && <span className="block text-sm text-neutral-600">{sub}</span>}
+      </dt>
       <dd className="shrink-0 text-right font-semibold">{value}</dd>
     </div>
   )
