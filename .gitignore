@@ -22,3 +22,6 @@ dist-ssr
 *.njsproj
 *.sln
 *.sw?
+
+# Version zips (built from the tags with git archive; kept out of git)
+versions/
