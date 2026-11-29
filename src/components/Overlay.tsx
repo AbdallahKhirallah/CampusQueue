@@ -1,4 +1,4 @@
-import { useEffect, useState, type ReactNode } from 'react'
+import { useEffect, useRef, useState, type ReactNode } from 'react'
 import { createPortal } from 'react-dom'
 
 /** Renders above the current screen but inside the phone frame (see AppShell's #overlay-root). */
@@ -11,8 +11,15 @@ export function Overlay({ children, onClose }: { children: ReactNode; onClose: (
 
   // R1-03: when the dialog closes, focus goes back to the control that opened it (no jump to the top).
   // Captured during the first render, before autoFocus inside the dialog moves focus.
+  // The restore is deferred so React's development double-run of effects does not steal focus from the dialog.
   const [opener] = useState(() => document.activeElement as HTMLElement | null)
-  useEffect(() => () => opener?.focus({ preventScroll: true }), [opener])
+  const pending = useRef<number | undefined>(undefined)
+  useEffect(() => {
+    window.clearTimeout(pending.current)
+    return () => {
+      pending.current = window.setTimeout(() => opener?.isConnected && opener.focus({ preventScroll: true }), 0)
+    }
+  }, [opener])
 
   const root = document.getElementById('overlay-root')
   if (!root) return null

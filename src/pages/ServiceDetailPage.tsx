@@ -160,7 +160,7 @@ export function ServiceDetailPage() {
           )}
           <h3 className="mt-3 text-[16px] font-semibold">{t('calcWaitFromTitle')}</h3>
           <dl className="mt-1 space-y-1 text-[16px]">
-            <Row label={t('source')} value={sourceText(service, t)} />
+            <Row label={t('source')} value={sourceText(service, t)} stack />
             <Row label={t('lastUpdated')} value={t('minAgo', { n: ago })} />
           </dl>
           {stale && (
@@ -224,7 +224,15 @@ function BackButton({ onClick, label }: { onClick: () => void; label: string }) 
   )
 }
 
-function Row({ label, value, sub }: { label: string; value: string; sub?: string }) {
+function Row({ label, value, sub, stack }: { label: string; value: string; sub?: string; stack?: boolean }) {
+  if (stack) {
+    return (
+      <div className="pl-1">
+        <dt>{label}</dt>
+        <dd className="font-semibold">{value}</dd>
+      </div>
+    )
+  }
   return (
     <div className="flex items-baseline justify-between gap-3 pl-1">
       <dt>
