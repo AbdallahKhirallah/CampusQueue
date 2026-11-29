@@ -130,3 +130,18 @@ test('R1-04: drift only with the live clock, and it stays inside the sample rang
   assert.deepEqual(C.refreshedWait([6, 17], 1, true), [6, 17])
   assert.notDeepEqual(C.refreshedWait([6, 17], 1, false), [6, 17])
 })
+test('R1-03: a typed 1:15 at 12:50 PM means 1:15 PM (25 min); 13:15 and future AM times unchanged', () => {
+  const now = C.hhmm('12:50')
+  assert.equal(C.resolveClassStart(1, 15, now) - now, 25)
+  assert.equal(C.resolveClassStart(13, 15, now), C.hhmm('13:15'))
+  assert.equal(C.resolveClassStart(9, 0, C.hhmm('08:00')), C.hhmm('09:00'))
+  assert.equal(C.resolveClassStart(12, 30, now), C.hhmm('12:30')) // noon is not shifted → "already passed" (M8)
+})
+test('R1-08: calculated messages in French', () => {
+  const fr = (id: string, c: C.RouteContext) => C.evaluate(byId(id), byId(id).wait, { ...c, lang: 'fr' })
+  assert.equal(fr('birks', ctx('13:00', 'MB', 'CL', 30)).reason, 'Même dans le pire cas, cela prend 20 min. Vous avez 30 min.')
+  assert.equal(fr('advisor', ctx('14:00', 'H', 'H', 60, 3)).reason, 'Fermé aujourd’hui. Prochaines heures de bureau : jeudi à 14 h.')
+  assert.deepEqual(C.validateMinutes('abc', 'fr'), { error: 'Utilisez seulement des chiffres, par exemple 30.' })
+  assert.equal(C.validateNextClass(C.hhmm('12:30'), 'CL', C.hhmm('13:00'), 'fr').time, 'Cette heure est déjà passée. Entrez une heure après 13 h.')
+  assert.equal(C.staleMessage(75, 'fr'), 'Cette estimation date de plus d’une heure (mise à jour il y a 75 min) et peut être inexacte.')
+})
