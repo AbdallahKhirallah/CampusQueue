@@ -143,8 +143,9 @@ export function AppProvider({ children }: { children: ReactNode }) {
         day: now.getDay(),
         minutes: minutesOfDay(now),
         walk,
+        lang: settings.lang,
       }),
-    [estimates, availableMinutes, from, fromFloor, to, now],
+    [estimates, availableMinutes, from, fromFloor, to, now, settings.lang],
   )
 
   const estimateAge = useCallback((id: string) => Math.max(0, Math.floor((now.getTime() - estimates[id].updatedAt) / MIN)), [now, estimates])
@@ -168,7 +169,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
       setRefreshing(false)
       if (demoRef.current.forceLoadError) return setLoadError(true)
       doRefresh()
-      showToast(makeT(settings.lang).t('refreshed', { t: formatTime(minutesOfDay(getNow())) }))
+      showToast(makeT(settings.lang).t('refreshed', { t: formatTime(minutesOfDay(getNow()), settings.lang) }))
     }, 600)
   }, [refreshing, doRefresh, settings.lang, showToast])
 

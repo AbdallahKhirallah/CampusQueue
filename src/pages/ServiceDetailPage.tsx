@@ -32,7 +32,7 @@ export function ServiceDetailPage() {
 
   const ev = evaluate(service)
   const ago = estimateAge(service.id)
-  const stale = staleMessage(ago)
+  const stale = staleMessage(ago, settings.lang)
   const isSaved = saved.includes(service.id)
   const alts = ev.status === 'maybe' || ev.status === 'nofit' ? findAlternatives(SERVICES, service, evaluate) : []
   const mins = (n: number) => t('minsValue', { n })
