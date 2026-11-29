@@ -6,14 +6,14 @@ import { distanceMeters } from '../lib/geo'
 import { useApp } from '../state/context'
 import { BottomSheet } from './Overlay'
 
-const label = (b: Building | null) => (b ? `${b.name} (${b.code})` : null)
 
 /**
  * "From" (current building and floor) → "To" (next class building).
  * R1-06: shown as a card with the same border, spacing and type as the time card on Home.
  */
 export function RouteInputs() {
-  const { t, from, to, fromFloor } = useApp()
+  const { t, nm, from, to, fromFloor } = useApp()
+  const label = (b: Building | null) => (b ? `${nm(b)} (${b.code})` : null)
   const [editing, setEditing] = useState<'from' | 'to' | null>(null)
 
   const field = 'flex min-h-14 w-full items-center gap-3 rounded-md bg-chip/60 px-3 py-2 text-left active:bg-chip'
@@ -49,7 +49,7 @@ export function RouteInputs() {
 }
 
 function LocationSheet({ which, onClose }: { which: 'from' | 'to'; onClose: () => void }) {
-  const { t, campus, from, to, fromFloor, setRoute, setFromFloor, showToast } = useApp()
+  const { t, nm, campus, from, to, fromFloor, setRoute, setFromFloor, showToast } = useApp()
   const [pick, setPick] = useState<Building | null>(which === 'from' ? from : to)
   const [floor, setFloor] = useState(fromFloor)
   const [locating, setLocating] = useState(false)
@@ -77,7 +77,7 @@ function LocationSheet({ which, onClose }: { which: 'from' | 'to'; onClose: () =
     window.setTimeout(() => {
       const gps = MOCK_GPS[campus]
       const nearest = [...buildings].sort((a, b) => distanceMeters(a.pos, gps) - distanceMeters(b.pos, gps))[0]
-      showToast(t('locatedAt', { b: nearest.name }))
+      showToast(t('locatedAt', { b: nm(nearest) }))
       saveFrom(nearest, 0)
     }, 1100)
   }
@@ -107,12 +107,12 @@ function LocationSheet({ which, onClose }: { which: 'from' | 'to'; onClose: () =
                 aria-current={which === 'to' && selected ? 'true' : undefined}
               >
                 <span className="flex h-9 w-9 shrink-0 items-center justify-center rounded-lg bg-[#912338] text-xs font-bold text-white">{b.code}</span>
-                <span className="flex-1">{b.name}</span>
+                <span className="flex-1">{nm(b)}</span>
                 {selected && <Check size={20} className="text-brand-tab" aria-hidden />}
               </button>
               {which === 'from' && selected && (
                 <div className="animate-fade-in pb-3">
-                  <p id={`floor-q-${b.id}`} className="mb-2 text-[15px] font-medium">{t('chooseFloor', { b: b.name })}</p>
+                  <p id={`floor-q-${b.id}`} className="mb-2 text-[15px] font-medium">{t('chooseFloor', { b: nm(b) })}</p>
                   <div role="group" aria-labelledby={`floor-q-${b.id}`} className="grid grid-cols-5 gap-2">
                     {floorsOf(b).map((f) => (
                       <button

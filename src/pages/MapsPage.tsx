@@ -5,7 +5,7 @@ import { CampusToggle } from '../components/CampusToggle'
 import { FitBadge } from '../components/FitBadge'
 import { FilledPin } from '../components/icons'
 import { TileMap, type MapMarker } from '../components/TileMap'
-import { CAMPUS_CENTER } from '../data/buildings'
+import { buildingById, CAMPUS_CENTER } from '../data/buildings'
 import { SERVICES } from '../data/services'
 import type { Category, Service } from '../data/types'
 import type { FitStatus } from '../lib/estimate'
@@ -24,6 +24,7 @@ const STATUS_BG: Record<FitStatus | 'none', string> = {
 }
 
 function ServicePin({ service, status, active, onClick }: { service: Service; status: FitStatus | null; active: boolean; onClick: () => void }) {
+  const { nm } = useApp()
   const Icon = CATEGORY_ICON[service.category]
   return (
     <button
@@ -31,21 +32,21 @@ function ServicePin({ service, status, active, onClick }: { service: Service; st
         e.stopPropagation()
         onClick()
       }}
-      aria-label={service.name}
+      aria-label={nm(service)}
       className={`flex flex-col items-center transition-transform ${active ? 'scale-125' : ''}`}
     >
       <span className={`flex h-9 w-9 items-center justify-center rounded-full border-[3px] border-white text-white shadow-md ${STATUS_BG[status ?? 'none']}`}>
         <Icon size={17} strokeWidth={2.4} aria-hidden />
       </span>
       <span className="mt-0.5 max-w-28 truncate rounded bg-white/85 px-1 text-[11px] font-semibold text-neutral-800">
-        {service.shortName ?? service.name}
+        {nm(service, true)}
       </span>
     </button>
   )
 }
 
 export function MapsPage() {
-  const { t, campus, evaluate, from, fromFloor, to, settings, now } = useApp()
+  const { t, nm, campus, evaluate, from, fromFloor, to, settings, now } = useApp()
   const [selectedId, setSelectedId] = useState<string | null>(null)
   const services = SERVICES.filter((s) => s.campus === campus)
   const walk = makeWalk(WALK_PAIRS)
@@ -106,7 +107,7 @@ export function MapsPage() {
             className="min-h-11 min-w-0 flex-1 bg-transparent"
           >
             <option value="">{t('chooseBuilding')}</option>
-            {services.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
+            {services.map((s) => <option key={s.id} value={s.id}>{nm(s)}</option>)}
           </select>
         </label>
       </div>
@@ -123,8 +124,8 @@ export function MapsPage() {
         >
           <div className="flex items-start gap-3">
             <div className="min-w-0 flex-1">
-              <p className="text-[17px] font-semibold">{selected.name}</p>
-              <p className="text-sm text-neutral-600">{selected.location}, {selected.floor === 0 ? t('groundFloor') : t('floorN', { n: selected.floor })}</p>
+              <p className="text-[17px] font-semibold">{nm(selected)}</p>
+              <p className="text-sm text-neutral-600">{buildingById(selected.building) ? nm(buildingById(selected.building)!) : selected.location}, {selected.floor === 0 ? t('groundFloor') : t('floorN', { n: selected.floor })}</p>
               <p className="mt-1 text-sm text-neutral-600">{statusLine(selected, ev, now, t, settings.lang)}</p>
             </div>
             <FitBadge status={ev.status} />
@@ -134,7 +135,7 @@ export function MapsPage() {
           </div>
           <h2 className="mt-3 text-[15px] font-semibold">{t('directions')}</h2>
           <ol className="mt-1 list-decimal space-y-1 pl-5 text-[15px] leading-snug">
-            {directions(selected, from, fromFloor, from ? walk(from.id, selected.building) : null, t).map((d) => <li key={d}>{d}</li>)}
+            {directions(selected, from, fromFloor, from ? walk(from.id, selected.building) : null, t, nm).map((d) => <li key={d}>{d}</li>)}
           </ol>
           <Link
             to={`/service/${selected.id}`}

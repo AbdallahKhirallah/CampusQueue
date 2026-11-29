@@ -15,7 +15,7 @@ import { useApp } from '../state/context'
 export function ServiceDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { t, settings, evaluate, estimateAge, from, fromFloor, to, saved, toggleSaved, showToast, availableMinutes } = useApp()
+  const { t, nm, settings, evaluate, estimateAge, from, fromFloor, to, saved, toggleSaved, showToast, availableMinutes } = useApp()
   const [sheet, setSheet] = useState<'report' | null>(null)
   const service = serviceById(id)
 
@@ -41,7 +41,7 @@ export function ServiceDetailPage() {
   const floorText = service.floor === 0 ? t('groundFloor') : t('floorN', { n: service.floor })
   const title = ev.status === 'fits' ? t('fitsSchedule') : ev.status === 'maybe' ? t('uncertain') : t('doesntFit')
   // R1-01: verdict meaning and case definitions in plain words, with the trip's end point.
-  const dest = to?.name ?? t('yourClass')
+  const dest = to ? nm(to) : t('yourClass')
   const meaning = ev.status === 'fits' ? t('meaningFits', { b: dest }) : ev.status === 'maybe' ? t('meaningMaybe', { b: dest }) : t('meaningNofit', { b: dest })
   const num = (x: number) => (Number.isInteger(x) ? String(x) : x.toLocaleString(settings.lang === 'fr' ? 'fr-CA' : 'en-CA'))
   const sum = (wait: number, svc: number) => [ev.walkTo, wait, svc, ev.walkBack].map(num).join(' + ')
@@ -52,11 +52,11 @@ export function ServiceDetailPage() {
       <BackButton onClick={goBack} label={t('back')} />
 
       <h1 className="mt-5 text-[28px] leading-tight font-semibold tracking-tight">
-        {service.name}
+        {nm(service)}
         {service.fictional && <span className="ml-2 text-base font-normal text-neutral-600">{t('sampleName')}</span>}
       </h1>
       <div className="mt-3 grid grid-cols-2 gap-x-4 text-[16px]">
-        <p>{building?.name ?? service.location}, {floorText}</p>
+        <p>{building ? nm(building) : service.location}, {floorText}</p>
         <p>{service.campus === 'SGW' ? t('campusNameSGW') : t('campusNameLOY')}</p>
       </div>
       <dl className="mt-3 grid grid-cols-2 gap-x-4 px-4 text-[16px] leading-snug">
@@ -107,7 +107,7 @@ export function ServiceDetailPage() {
                   <li key={s.id}>
                     <Link to={`/service/${s.id}`} replace className="flex min-h-11 items-center justify-between gap-3 py-1.5 pl-2 text-[16px]">
                       <span>
-                        {s.name}
+                        {nm(s)}
                         <span className="block text-sm text-neutral-600">{t('worstCase', { n: aev.worst })}</span>
                       </span>
                       <FitBadge status={aev.status} />
@@ -128,13 +128,13 @@ export function ServiceDetailPage() {
             <dl className="space-y-3.5 text-[16px]">
               {from && (
                 <Row
-                  label={`${t('walkFromTo', { a: `${from.name}${fromFloor ? `, ${t('floorN', { n: fromFloor })}` : ''}` })}${ev.floorPenalty ? ' (+1 min stairs)' : ''}`}
+                  label={`${t('walkFromTo', { a: `${nm(from)}${fromFloor ? `, ${t('floorN', { n: fromFloor })}` : ''}` })}${ev.floorPenalty ? ` ${t('stairsExtra')}` : ''}`}
                   value={mins(ev.walkTo)}
                 />
               )}
               <Row label={t('estimatedWait')} value={range(ev.wait)} />
               <Row label={service.category === 'food' ? t('orderPickup') : t('serviceTime')} value={range(ev.service)} />
-              {to && <Row label={t('walkTo', { b: to.name })} value={mins(ev.walkBack)} />}
+              {to && <Row label={t('walkTo', { b: nm(to) })} value={mins(ev.walkBack)} />}
               <Row label={t('bestCase')} sub={t('withShortestWait')} value={mins(ev.best)} />
               <Row label={t('worstCaseLabel')} sub={t('withLongestWait')} value={mins(ev.worst)} />
               {availableMinutes !== null && <Row label={t('youHave')} value={mins(availableMinutes)} />}

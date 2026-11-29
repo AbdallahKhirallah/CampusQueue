@@ -8,6 +8,7 @@ export const SERVICES: Service[] = [
   {
     id: 'birks',
     name: 'Birks Student Service Centre',
+    nameFr: 'Centre de services aux étudiants Birks',
     shortName: 'Birks',
     campus: 'SGW',
     category: 'admin',
@@ -38,6 +39,7 @@ export const SERVICES: Service[] = [
   {
     id: 'lbcafe',
     name: 'LB Café',
+    nameFr: 'Café LB',
     fictional: true,
     campus: 'SGW',
     category: 'food',
@@ -54,6 +56,7 @@ export const SERVICES: Service[] = [
   {
     id: 'evsnack',
     name: 'EV Snack Bar',
+    nameFr: 'Casse-croûte EV',
     fictional: true,
     campus: 'SGW',
     category: 'food',
@@ -69,6 +72,7 @@ export const SERVICES: Service[] = [
   {
     id: 'gmdeli',
     name: 'GM Deli',
+    nameFr: 'Délicatessen GM',
     fictional: true,
     campus: 'SGW',
     category: 'food',
@@ -84,6 +88,7 @@ export const SERVICES: Service[] = [
   {
     id: 'advisor',
     name: 'Academic advisor',
+    nameFr: 'Conseiller pédagogique',
     campus: 'SGW',
     category: 'advising',
     building: 'EV',
@@ -98,6 +103,8 @@ export const SERVICES: Service[] = [
   {
     id: 'health',
     name: 'Health Services (walk-in)',
+    nameFr: 'Services de santé (sans rendez-vous)',
+    shortNameFr: 'Services de santé',
     shortName: 'Health Services',
     campus: 'SGW',
     category: 'health',
@@ -116,6 +123,7 @@ export const SERVICES: Service[] = [
   {
     id: 'loyolacafe',
     name: 'Loyola Café',
+    nameFr: 'Café Loyola',
     fictional: true,
     campus: 'LOY',
     category: 'food',

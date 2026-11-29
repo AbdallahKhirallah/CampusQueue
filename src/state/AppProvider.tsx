@@ -7,7 +7,7 @@ import { refreshedWait, evaluate as evaluateService, formatTime, makeWalk } from
 import { makeT } from '../lib/i18n'
 import { ACTIVE_PRESET } from '../lib/presets'
 import { getNow, minutesOfDay, TEST_SESSION } from '../lib/time'
-import { AppContext, type AppState, type Availability, type Estimate, type Settings } from './context'
+import { AppContext, type AppState, type Availability, type Estimate, type Named, type Settings } from './context'
 import { load, store } from './storage'
 
 const walk = makeWalk(WALK_PAIRS)
@@ -70,6 +70,13 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [settings.lang])
 
   const { t, list } = useMemo(() => makeT(settings.lang), [settings.lang])
+  const nm = useCallback(
+    (x: Named, short = false) =>
+      settings.lang === 'fr'
+        ? ((short ? (x.shortNameFr ?? x.shortName) : undefined) ?? x.nameFr ?? x.name)
+        : ((short ? x.shortName : undefined) ?? x.name),
+    [settings.lang],
+  )
 
   const showToast = useCallback((message: string) => {
     window.clearTimeout(toastTimer.current)
@@ -194,7 +201,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
         const cur = current[s.id]
         if (old && cur && old !== cur) {
           hl[s.id] = true
-          msgs.push(t('verdictChanged', { s: s.name, a: t(old as 'fits'), b: t(cur) }))
+          msgs.push(t('verdictChanged', { s: nm(s), a: t(old as 'fits'), b: t(cur) }))
         }
       }
       if (msgs.length) {
@@ -222,7 +229,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
   }, [])
 
   const value: AppState = {
-    now, settings, saveSettings, t, list,
+    now, settings, saveSettings, t, list, nm,
     campus, setCampus,
     availability, availableMinutes, setAvailability,
     from, fromFloor, to, setRoute, setFromFloor,

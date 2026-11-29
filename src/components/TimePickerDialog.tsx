@@ -14,7 +14,7 @@ type Mode = 'minutes' | 'clock'
  * minutes: 1–240 (messages M3–M7). clock: class start time + building (M8, M9); available = class start − now.
  */
 export function TimePickerDialog({ mode: initialMode, onClose }: { mode: Mode; onClose: () => void }) {
-  const { t, settings, setAvailability, availability, campus, to, setRoute } = useApp()
+  const { t, nm, settings, setAvailability, availability, campus, to, setRoute } = useApp()
   const lang = settings.lang
   const [mode, setMode] = useState<Mode>(initialMode)
   const [minutes, setMinutes] = useState(availability.kind === 'duration' ? String(availability.minutes) : '')
@@ -166,7 +166,7 @@ export function TimePickerDialog({ mode: initialMode, onClose }: { mode: Mode; o
             >
               <option value="">{t('chooseBuilding')}</option>
               {buildingsFor(campus).map((b) => (
-                <option key={b.id} value={b.id}>{b.name} ({b.code})</option>
+                <option key={b.id} value={b.id}>{nm(b)} ({b.code})</option>
               ))}
             </select>
             {errors.building && <p id="tp-b-err" className={errCls}>⚠ {errors.building}</p>}
