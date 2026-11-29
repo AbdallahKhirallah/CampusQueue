@@ -3,7 +3,7 @@ import type { Service } from './types'
 const MON_FRI = [1, 2, 3, 4, 5]
 const AI = 'AI prediction from past weeks'
 
-/** The six services in the team's input package (02_data/services.json). All values are fictional sample data. */
+/** The six services in the team's input package (02_data/services.json), plus two food services added in Version 2 (R1-07). All values are fictional sample data. */
 export const SERVICES: Service[] = [
   {
     id: 'birks',
@@ -49,6 +49,37 @@ export const SERVICES: Service[] = [
     wait: [2, 4],
     service: [3, 3],
     estimate: { source: AI, updatedMinutesAgo: 4 },
+  },
+  // R1-07: two more SGW food options (fictional names, sample data).
+  {
+    id: 'evsnack',
+    name: 'EV Snack Bar',
+    fictional: true,
+    campus: 'SGW',
+    category: 'food',
+    building: 'EV',
+    floor: 1,
+    location: 'EV Building',
+    pos: { lat: 45.49548, lng: -73.57795 },
+    hours: [{ days: MON_FRI, open: '08:00', close: '18:00' }],
+    wait: [5, 12],
+    service: [3, 4],
+    estimate: { source: AI, updatedMinutesAgo: 5 },
+  },
+  {
+    id: 'gmdeli',
+    name: 'GM Deli',
+    fictional: true,
+    campus: 'SGW',
+    category: 'food',
+    building: 'GM',
+    floor: 0,
+    location: 'GM Building',
+    pos: { lat: 45.49590, lng: -73.57895 },
+    hours: [{ days: MON_FRI, open: '07:30', close: '15:30' }],
+    wait: [4, 9],
+    service: [2, 3],
+    estimate: { source: AI, updatedMinutesAgo: 9 },
   },
   {
     id: 'advisor',
