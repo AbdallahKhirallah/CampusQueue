@@ -15,9 +15,9 @@ export function Collapsible({
       <button
         onClick={() => setOpen((o) => !o)}
         aria-expanded={open}
-        className="flex w-full items-center gap-3 py-3 text-left text-[19px] font-semibold"
+        className="flex min-h-11 w-full items-center gap-3 py-3 text-left text-[19px] font-semibold"
       >
-        <span className={`text-xs transition-transform ${open ? 'rotate-90' : ''}`}>▶</span>
+        <span aria-hidden className={`text-xs transition-transform ${open ? 'rotate-90' : ''}`}>▶</span>
         {title}
       </button>
       {open && <div className="animate-fade-in pb-2">{children}</div>}
