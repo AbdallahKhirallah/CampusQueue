@@ -100,3 +100,28 @@ test('formatTime', () => {
   assert.equal(C.formatTime(780), '1:00 PM')
   assert.equal(C.formatTime(0), '12:00 AM')
 })
+
+// ---- Version 2 ----
+import { PRESETS } from '../src/lib/presets.ts'
+
+/** Values a participant sees for a preset after `k` refreshes (what AppProvider computes). */
+const presetSnapshot = (key: string, k: number, testSession: boolean) => {
+  const p = PRESETS[key]
+  const c: C.RouteContext = { available: p.available, from: { building: p.from, floor: p.fromFloor, campus: 'SGW' }, to: p.to, day: p.day, minutes: C.hhmm(p.time), walk }
+  return SERVICES.map((s) => {
+    const r = C.evaluate(s, C.refreshedWait(s.wait, k, testSession), c)
+    return [s.id, r.best, r.worst, r.status, r.reason]
+  })
+}
+
+test('R1-04: loading the test preset twice gives identical values (and refreshes do not change them)', () => {
+  for (const key of ['TEAM', 'T1', 'T2', 'T3']) {
+    const first = presetSnapshot(key, 0, true)
+    assert.deepEqual(presetSnapshot(key, 0, true), first, `${key}: second load`)
+    for (let k = 1; k <= 6; k++) assert.deepEqual(presetSnapshot(key, k, true), first, `${key}: refresh ${k}`)
+  }
+})
+test('R1-04: drift only with the live clock, and it stays inside the sample range', () => {
+  assert.deepEqual(C.refreshedWait([6, 17], 1, true), [6, 17])
+  assert.notDeepEqual(C.refreshedWait([6, 17], 1, false), [6, 17])
+})

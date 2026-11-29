@@ -3,10 +3,10 @@ import { buildingById, DEFAULT_ROUTE } from '../data/buildings'
 import { SERVICES } from '../data/services'
 import type { Campus, Service } from '../data/types'
 import { WALK_PAIRS } from '../data/walking'
-import { drift, evaluate as evaluateService, formatTime, makeWalk } from '../lib/estimate'
+import { refreshedWait, evaluate as evaluateService, formatTime, makeWalk } from '../lib/estimate'
 import { makeT } from '../lib/i18n'
 import { ACTIVE_PRESET } from '../lib/presets'
-import { getNow, minutesOfDay } from '../lib/time'
+import { getNow, minutesOfDay, TEST_SESSION } from '../lib/time'
 import { AppContext, type AppState, type Availability, type Estimate, type Settings } from './context'
 import { load, store } from './storage'
 
@@ -154,7 +154,7 @@ export function AppProvider({ children }: { children: ReactNode }) {
     const n = getNow()
     refreshCount.current += 1
     setNow(n)
-    setEstimates(Object.fromEntries(SERVICES.map((s) => [s.id, { wait: drift(s.wait, refreshCount.current), updatedAt: n.getTime() }])))
+    setEstimates(Object.fromEntries(SERVICES.map((s) => [s.id, { wait: refreshedWait(s.wait, refreshCount.current, TEST_SESSION), updatedAt: n.getTime() }])))
     setLastUpdate(n)
     setChanged({})
   }, [])

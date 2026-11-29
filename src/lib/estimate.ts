@@ -171,6 +171,13 @@ export function resolveClassStart(h: number, m: number, now: number): number {
 export const staleMessage = (minutesAgo: number, lang: Lang = 'en') =>
   minutesAgo > 60 ? makeT(lang).t('staleMsg', { n: Math.floor(minutesAgo) }) : null
 
+/**
+ * R1-04: waits after the k-th refresh. Test sessions (preset, ?time= test link or paused clock) always use the
+ * sample values, so every participant and every load sees the same numbers. Drift only with the live clock.
+ */
+export const refreshedWait = (base: [number, number], k: number, testSession: boolean): [number, number] =>
+  testSession ? base : drift(base, k)
+
 /** Simulated drift on refresh, staying within the original range. k = refresh count. */
 export function drift(base: [number, number], k: number): [number, number] {
   if (base[1] - base[0] < 2) return base
