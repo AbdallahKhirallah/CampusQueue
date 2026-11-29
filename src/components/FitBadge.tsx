@@ -14,7 +14,7 @@ export function FitBadge({ status }: { status: FitStatus | null }) {
   if (!status) return null
   const Icon = status === 'fits' ? Check : status === 'maybe' ? CircleHelp : X
   return (
-    <span className={`inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-medium ${STYLES[status]}`}>
+    <span key={status} className={`animate-verdict inline-flex shrink-0 items-center gap-1.5 rounded-md px-2.5 py-1 text-sm font-medium ${STYLES[status]}`}>
       <Icon size={15} strokeWidth={2.5} aria-hidden />
       {t(status)}
     </span>

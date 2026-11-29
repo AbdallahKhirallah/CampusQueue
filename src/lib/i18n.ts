@@ -50,7 +50,7 @@ const en = {
   settingsSaved: 'Settings saved',
 
   enterTime: 'Enter time',
-  modeClock: 'When does your class start? (24 h)',
+  modeClock: "When does your class start? For example 13:15 or 1:15.",
   modeDuration: "How many minutes do you have until class? (1–240)",
   hour: 'Hour',
   hours: 'Hours',
@@ -258,6 +258,11 @@ const en = {
   errClassBuilding: "Choose the building of your next class.",
   staleMsg: "This estimate is over an hour old (updated {n} min ago) and may be wrong.",
   dayNamesFull: ["Sunday", "Monday", "Tuesday", "Wednesday", "Thursday", "Friday", "Saturday"],
+  convClock: "Class at {t} → {n} min from now",
+  convMinutes: "{n} min → until about {t}",
+  enterAs: "Enter your time as",
+  tabClock: "Class start time",
+  tabMinutes: "Minutes",
 }
 
 type Dict = typeof en
@@ -312,7 +317,7 @@ const fr: Dict = {
   settingsSaved: 'Paramètres enregistrés',
 
   enterTime: 'Entrer l’heure',
-  modeClock: 'À quelle heure commence votre cours ? (24 h)',
+  modeClock: "À quelle heure commence votre cours ? Par exemple 13:15 ou 1:15.",
   modeDuration: "Combien de minutes avant votre cours ? (1–240)",
   hour: 'Heure',
   hours: 'Heures',
@@ -414,7 +419,7 @@ const fr: Dict = {
   zoomIn: 'Zoom avant',
   zoomOut: 'Zoom arrière',
   recenter: 'Recentrer la carte',
-  timeSet: "Time set: {n} min. Verdicts updated.",
+  timeSet: "Temps défini : {n} min. Verdicts mis à jour.",
   noTime: "Ajoutez votre temps libre pour voir ce qui convient.",
   minLeft: "{n} min restantes",
   updatedLine: "Mis à jour à {t} · toutes les 3 min",
@@ -520,6 +525,11 @@ const fr: Dict = {
   errClassBuilding: "Choisissez le pavillon de votre prochain cours.",
   staleMsg: "Cette estimation date de plus d’une heure (mise à jour il y a {n} min) et peut être inexacte.",
   dayNamesFull: ["dimanche", "lundi", "mardi", "mercredi", "jeudi", "vendredi", "samedi"],
+  convClock: "Cours à {t} → dans {n} min",
+  convMinutes: "{n} min → jusqu’à environ {t}",
+  enterAs: "Saisir votre temps comme",
+  tabClock: "Heure du cours",
+  tabMinutes: "Minutes",
 }
 
 const DICTS: Record<Lang, Dict> = { en, fr }
