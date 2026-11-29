@@ -7,6 +7,8 @@ export interface Building {
   name: string
   campus: Campus
   pos: LatLng
+  /** R1-05: highest floor above ground (sample value). Floors offered: ground … floors. */
+  floors: number
 }
 
 /** Day numbers follow Date#getDay(): 0 = Sunday … 6 = Saturday. */

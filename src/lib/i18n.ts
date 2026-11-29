@@ -263,6 +263,11 @@ const en = {
   enterAs: "Enter your time as",
   tabClock: "Class start time",
   tabMinutes: "Minutes",
+  routeTitle: "Your route",
+  toLabel: "To (your next class)",
+  chooseFloor: "Which floor of {b} are you on?",
+  groundShort: "G",
+  savedCount: "Saved visits ({n})",
 }
 
 type Dict = typeof en
@@ -530,6 +535,11 @@ const fr: Dict = {
   enterAs: "Saisir votre temps comme",
   tabClock: "Heure du cours",
   tabMinutes: "Minutes",
+  routeTitle: "Votre trajet",
+  toLabel: "Arrivée (votre prochain cours)",
+  chooseFloor: "À quel étage de {b} êtes-vous ?",
+  groundShort: "RC",
+  savedCount: "Visites enregistrées ({n})",
 }
 
 const DICTS: Record<Lang, Dict> = { en, fr }

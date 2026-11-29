@@ -1,20 +1,26 @@
 import type { Building, Campus } from './types'
 
-/** Buildings from the team's input package (02_data/buildings.json). JMSB keeps the id "MB". */
+/**
+ * Buildings from the team's input package (02_data/buildings.json). JMSB keeps the id "MB".
+ * R1-05: `floors` = highest floor above ground, team-supplied sample values used only for the floor picker.
+ */
 export const BUILDINGS: Building[] = [
   // SGW (Downtown)
-  { id: 'MB', code: 'MB', name: 'JMSB', campus: 'SGW', pos: { lat: 45.49535, lng: -73.57906 } },
-  { id: 'H', code: 'H', name: 'Hall Building', campus: 'SGW', pos: { lat: 45.49719, lng: -73.57895 } },
-  { id: 'LB', code: 'LB', name: 'LB Building', campus: 'SGW', pos: { lat: 45.49691, lng: -73.57787 } },
-  { id: 'EV', code: 'EV', name: 'EV Building', campus: 'SGW', pos: { lat: 45.49555, lng: -73.57782 } },
-  { id: 'GM', code: 'GM', name: 'GM Building', campus: 'SGW', pos: { lat: 45.49597, lng: -73.57885 } },
-  { id: 'CL', code: 'CL', name: 'CL Building', campus: 'SGW', pos: { lat: 45.49427, lng: -73.57912 } },
+  { id: 'MB', code: 'MB', name: 'JMSB', campus: 'SGW', pos: { lat: 45.49535, lng: -73.57906 }, floors: 15 },
+  { id: 'H', code: 'H', name: 'Hall Building', campus: 'SGW', pos: { lat: 45.49719, lng: -73.57895 }, floors: 12 },
+  { id: 'LB', code: 'LB', name: 'LB Building', campus: 'SGW', pos: { lat: 45.49691, lng: -73.57787 }, floors: 9 },
+  { id: 'EV', code: 'EV', name: 'EV Building', campus: 'SGW', pos: { lat: 45.49555, lng: -73.57782 }, floors: 17 },
+  { id: 'GM', code: 'GM', name: 'GM Building', campus: 'SGW', pos: { lat: 45.49597, lng: -73.57885 }, floors: 9 },
+  { id: 'CL', code: 'CL', name: 'CL Building', campus: 'SGW', pos: { lat: 45.49427, lng: -73.57912 }, floors: 6 },
   // Loyola (NDG)
-  { id: 'AD', code: 'AD', name: 'Administration Building', campus: 'LOY', pos: { lat: 45.45803, lng: -73.63965 } },
+  { id: 'AD', code: 'AD', name: 'Administration Building', campus: 'LOY', pos: { lat: 45.45803, lng: -73.63965 }, floors: 3 },
 ]
 
 export const buildingById = (id: string | null | undefined) =>
   BUILDINGS.find((b) => b.id === id) ?? null
+
+/** R1-05: every floor of a building, ground floor (0) first. */
+export const floorsOf = (b: Building | null) => Array.from({ length: (b?.floors ?? 0) + 1 }, (_, i) => i)
 
 export const buildingsFor = (campus: Campus) => BUILDINGS.filter((b) => b.campus === campus)
 
