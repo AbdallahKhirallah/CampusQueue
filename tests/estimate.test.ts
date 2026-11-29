@@ -86,8 +86,13 @@ test('No time set → estimates but no verdict (M1)', () => {
   const r = ev('birks', ctx('13:00', 'MB', 'CL', null))
   assert.deepEqual([r.worst, r.status], [20, null])
 })
-test('Missing EV–CL walking time → no verdict, no guess', () => {
-  const r = ev('advisor', ctx('14:00', 'MB', 'CL', 60))
+test('R1-09: advisor gets a verdict with To = CL (EV ↔ CL = 4 min)', () => {
+  check('advisor', ctx('14:00', 'MB', 'CL', 60), 42, 52, 'fits')
+  const team = ev('advisor', ctx('12:50', 'MB', 'CL', 30)) // team session: arrives before 2:00 PM opening
+  assert.deepEqual([team.noRoute, team.closed, team.status], [false, true, 'nofit'])
+})
+test('A missing walking time → no verdict, no guess', () => {
+  const r = C.evaluate(byId('advisor'), byId('advisor').wait, { ...ctx('14:00', 'MB', 'CL', 60), walk: C.makeWalk([]) })
   assert.deepEqual([r.noRoute, r.status], [true, null])
 })
 test('Drift stays inside the original range', () => {
