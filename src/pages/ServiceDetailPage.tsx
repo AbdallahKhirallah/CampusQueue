@@ -45,6 +45,7 @@ export function ServiceDetailPage() {
   const meaning = ev.status === 'fits' ? t('meaningFits', { b: dest }) : ev.status === 'maybe' ? t('meaningMaybe', { b: dest }) : t('meaningNofit', { b: dest })
   const num = (x: number) => (Number.isInteger(x) ? String(x) : x.toLocaleString(settings.lang === 'fr' ? 'fr-CA' : 'en-CA'))
   const sum = (wait: number, svc: number) => [ev.walkTo, wait, svc, ev.walkBack].map(num).join(' + ')
+  const colon = settings.lang === 'fr' ? ' :' : ':'
   const fractional = [ev.walkTo, ev.walkBack].some((x) => !Number.isInteger(x))
 
   return (
@@ -148,8 +149,8 @@ export function ServiceDetailPage() {
           {!ev.otherCampus && !ev.noRoute && (
             <div className="mt-1 space-y-1 text-[16px]">
               <p className="text-[15px] text-neutral-700">{t('calcFormula', { b: dest })}</p>
-              <p>{t('bestCase')}: {sum(ev.wait[0], ev.service[0])} = <strong>{mins(ev.best)}</strong></p>
-              <p>{t('worstCaseLabel')}: {sum(ev.wait[1], ev.service[1])} = <strong>{mins(ev.worst)}</strong></p>
+              <p>{t('bestCase')}{colon} {sum(ev.wait[0], ev.service[0])} = <strong>{mins(ev.best)}</strong></p>
+              <p>{t('worstCaseLabel')}{colon} {sum(ev.wait[1], ev.service[1])} = <strong>{mins(ev.worst)}</strong></p>
               {(ev.floorPenalty > 0 || fractional) && (
                 <p className="text-sm text-neutral-600">
                   {ev.floorPenalty > 0 && `${t('calcStairs', { n: fromFloor })}. `}
