@@ -25,6 +25,9 @@ const startClock: Date = (() => {
   return d
 })()
 
+/** The app clock at load (R2-02: sample report times are counted from here). */
+export const CLOCK_START = startClock
+
 export const getNow = () =>
   CLOCK_PAUSED ? new Date(startClock) : new Date(startClock.getTime() + (Date.now() - loadedAt) * CLOCK_SPEED)
 

@@ -281,6 +281,10 @@ const en = {
   demoTest: "Test session: waits stay the same on every load and refresh.",
   mightFit: "Might fit",
   mightFitHint: "Only if the wait is short. Still better than this option.",
+  varyNote: "Wait times can vary from day to day. The range ({r}) shows the usual spread, and the verdict uses the longest wait, so you stay on the safe side. You make the final decision.",
+  reportsTitle: "Recent student reports (sample data)",
+  reportWhen: "{t} ({n} min ago)",
+  reportWaited: "waited {w} min",
 }
 
 type Dict = typeof en
@@ -566,6 +570,10 @@ const fr: Dict = {
   demoTest: "Séance de test : les attentes restent les mêmes à chaque chargement et actualisation.",
   mightFit: "Pourrait convenir",
   mightFitHint: "Seulement si l’attente est courte. Quand même mieux que cette option.",
+  varyNote: "Les temps d’attente peuvent varier d’un jour à l’autre. La plage ({r}) montre l’écart habituel, et le verdict utilise l’attente la plus longue pour rester prudent. C’est vous qui prenez la décision finale.",
+  reportsTitle: "Signalements récents d’étudiants (données d’exemple)",
+  reportWhen: "{t} (il y a {n} min)",
+  reportWaited: "attente de {w} min",
 }
 
 const DICTS: Record<Lang, Dict> = { en, fr }

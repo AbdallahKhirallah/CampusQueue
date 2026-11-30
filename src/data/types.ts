@@ -44,4 +44,6 @@ export interface Service {
   /** Time at the counter in minutes [min, max]. */
   service: [number, number]
   estimate: { source: string; updatedMinutesAgo: number }
+  /** R2-02: recent student wait reports, sample data (minutes before the app clock started; wait in minutes). */
+  sampleReports: { minutesAgo: number; wait: number }[]
 }

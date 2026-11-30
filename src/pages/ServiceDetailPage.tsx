@@ -7,15 +7,15 @@ import { ReportWaitSheet } from '../components/ReportWaitSheet'
 import { StatusBanner } from '../components/StatusBanner'
 import { buildingById } from '../data/buildings'
 import { SERVICES, serviceById } from '../data/services'
-import { alternatives as findAlternatives, staleMessage } from '../lib/estimate'
+import { alternatives as findAlternatives, formatTime, staleMessage } from '../lib/estimate'
 import { campusName, sourceText } from '../lib/serviceText'
-import { hoursRows } from '../lib/time'
+import { CLOCK_START, hoursRows, minutesOfDay } from '../lib/time'
 import { useApp } from '../state/context'
 
 export function ServiceDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { t, nm, settings, evaluate, estimateAge, from, fromFloor, to, saved, toggleSaved, showToast, availableMinutes } = useApp()
+  const { t, nm, settings, evaluate, estimateAge, from, fromFloor, to, saved, toggleSaved, showToast, availableMinutes, now } = useApp()
   const [sheet, setSheet] = useState<'report' | null>(null)
   const service = serviceById(id)
 
@@ -32,6 +32,7 @@ export function ServiceDetailPage() {
 
   const ev = evaluate(service)
   const ago = estimateAge(service.id)
+  const elapsed = Math.max(0, Math.floor((now.getTime() - CLOCK_START.getTime()) / 60_000))
   const stale = staleMessage(ago, settings.lang)
   const isSaved = saved.includes(service.id)
   const alts = ev.status === 'maybe' || ev.status === 'nofit' ? findAlternatives(SERVICES, service, evaluate) : []
@@ -168,6 +169,11 @@ export function ServiceDetailPage() {
             </div>
           )}
           <h3 className="mt-3 text-[16px] font-semibold">{t('calcWaitFromTitle')}</h3>
+          {/* R2-02: day-to-day variation in plain words, next to the estimate */}
+          <p className="mt-1 flex gap-2 rounded-lg bg-white px-3 py-2 text-[15px] leading-snug text-neutral-800">
+            <Info size={18} className="mt-0.5 shrink-0 text-brand-tab" aria-hidden />
+            <span>{t('varyNote', { r: range(ev.wait) })}</span>
+          </p>
           <dl className="mt-1 space-y-1 text-[16px]">
             <Row label={t('source')} value={sourceText(service, t)} stack />
             <Row label={t('lastUpdated')} value={t('minAgo', { n: ago })} />
@@ -183,6 +189,19 @@ export function ServiceDetailPage() {
             <p>{t('calcUpdated', { n: ago })}</p>
             <p className="font-semibold">{t('calcSimulated')}</p>
           </div>
+          {/* R2-02: most recent student wait reports, labelled as sample data */}
+          <h3 id="reports-h" className="mt-3 text-[16px] font-semibold">{t('reportsTitle')}</h3>
+          <ul aria-labelledby="reports-h" className="mt-1 space-y-1 text-[15px]">
+            {service.sampleReports.map((r) => {
+              const n = r.minutesAgo + elapsed
+              return (
+                <li key={r.minutesAgo} className="flex justify-between gap-3 pl-1">
+                  <span>{t('reportWhen', { t: formatTime(minutesOfDay(now) - n, settings.lang), n })}</span>
+                  <span className="shrink-0 font-semibold">{t('reportWaited', { w: r.wait })}</span>
+                </li>
+              )
+            })}
+          </ul>
         </Card>
 
         {/* 5. Always: final decision note */}

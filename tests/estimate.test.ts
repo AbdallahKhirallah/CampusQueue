@@ -166,3 +166,11 @@ test('R1-08: calculated messages in French', () => {
   assert.equal(C.validateNextClass(C.hhmm('12:30'), 'CL', C.hhmm('13:00'), 'fr').time, 'Cette heure est déjà passée. Entrez une heure après 13 h.')
   assert.equal(C.staleMessage(75, 'fr'), 'Cette estimation date de plus d’une heure (mise à jour il y a 75 min) et peut être inexacte.')
 })
+test('R2-02: every service has recent sample reports, newest first, inside its sample wait range', () => {
+  for (const s of SERVICES) {
+    assert.ok(s.sampleReports.length >= 3, s.id)
+    const ages = s.sampleReports.map((r) => r.minutesAgo)
+    assert.deepEqual(ages, [...ages].sort((a, b) => a - b), `${s.id} newest first`)
+    for (const r of s.sampleReports) assert.ok(r.wait >= s.wait[0] && r.wait <= s.wait[1], `${s.id} report ${r.wait} in ${s.wait}`)
+  }
+})

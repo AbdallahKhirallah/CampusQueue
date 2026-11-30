@@ -20,6 +20,7 @@ export const SERVICES: Service[] = [
     wait: [5, 10],
     service: [3, 3],
     estimate: { source: AI, updatedMinutesAgo: 4 },
+    sampleReports: [{ minutesAgo: 9, wait: 7 }, { minutesAgo: 26, wait: 9 }, { minutesAgo: 48, wait: 6 }],
   },
   {
     id: 'timhortons',
@@ -35,6 +36,7 @@ export const SERVICES: Service[] = [
     wait: [6, 17],
     service: [4, 4],
     estimate: { source: AI, updatedMinutesAgo: 8 },
+    sampleReports: [{ minutesAgo: 6, wait: 12 }, { minutesAgo: 19, wait: 8 }, { minutesAgo: 41, wait: 16 }],
   },
   {
     id: 'lbcafe',
@@ -51,6 +53,7 @@ export const SERVICES: Service[] = [
     wait: [2, 4],
     service: [3, 3],
     estimate: { source: AI, updatedMinutesAgo: 4 },
+    sampleReports: [{ minutesAgo: 4, wait: 3 }, { minutesAgo: 22, wait: 2 }, { minutesAgo: 55, wait: 4 }],
   },
   // R1-07: two more SGW food options (fictional names, sample data).
   {
@@ -68,6 +71,7 @@ export const SERVICES: Service[] = [
     wait: [5, 12],
     service: [3, 4],
     estimate: { source: AI, updatedMinutesAgo: 5 },
+    sampleReports: [{ minutesAgo: 11, wait: 9 }, { minutesAgo: 30, wait: 6 }, { minutesAgo: 64, wait: 11 }],
   },
   {
     id: 'gmdeli',
@@ -84,6 +88,7 @@ export const SERVICES: Service[] = [
     wait: [4, 9],
     service: [2, 3],
     estimate: { source: AI, updatedMinutesAgo: 9 },
+    sampleReports: [{ minutesAgo: 8, wait: 5 }, { minutesAgo: 27, wait: 8 }, { minutesAgo: 52, wait: 4 }],
   },
   {
     id: 'advisor',
@@ -99,6 +104,7 @@ export const SERVICES: Service[] = [
     wait: [30, 35],
     service: [5, 10],
     estimate: { source: 'Posted by staff', updatedMinutesAgo: 20 },
+    sampleReports: [{ minutesAgo: 25, wait: 32 }, { minutesAgo: 95, wait: 35 }, { minutesAgo: 170, wait: 31 }],
   },
   {
     id: 'health',
@@ -119,6 +125,7 @@ export const SERVICES: Service[] = [
     wait: [30, 60],
     service: [15, 15],
     estimate: { source: AI, updatedMinutesAgo: 12 },
+    sampleReports: [{ minutesAgo: 15, wait: 45 }, { minutesAgo: 38, wait: 58 }, { minutesAgo: 70, wait: 34 }],
   },
   {
     id: 'loyolacafe',
@@ -135,6 +142,7 @@ export const SERVICES: Service[] = [
     wait: [3, 8],
     service: [3, 3],
     estimate: { source: AI, updatedMinutesAgo: 6 },
+    sampleReports: [{ minutesAgo: 10, wait: 4 }, { minutesAgo: 33, wait: 7 }, { minutesAgo: 61, wait: 5 }],
   },
 ]
 
