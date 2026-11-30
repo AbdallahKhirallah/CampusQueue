@@ -181,7 +181,7 @@ const en = {
   directions: "Directions",
   destination: "Destination",
   routeTo: "Route to {s} · about {n} min walk",
-  mapNote: "Tap a pin, or choose a destination, to see walking directions.",
+  mapNote: "Tap a pin, or choose a service or building as destination, to see walking directions.",
   showOnMap: "Show the route on the map",
   nextDepartures: "Next departures",
   fromCampus: "From {c}",
@@ -291,6 +291,16 @@ const en = {
   undoRemoveLabel: "Undo: put {s} back in saved visits",
   landmarkLabel: "{b} ({c}), campus building",
   landmarkNote: "Grey squares are main campus buildings (for orientation).",
+  chooseDestination: "Choose a service or building",
+  servicesGroup: "Services",
+  buildingsGroup: "Buildings",
+  campusBuilding: "Campus building",
+  servicesHere: "Services in this building",
+  noServicesHere: "No CampusQueue services in this building.",
+  dirAlreadyIn: "You are already in {b}.",
+  dirArrive: "Arrive at {b}.",
+  otherCampusBuilding: "{b} is on the {c} campus. Take the shuttle (see Shuttle tab).",
+  dirWalkNoTime: "Walk along the main street to {b} (no walking time in the sample data for this building; follow the line on the map).",
 }
 
 type Dict = typeof en
@@ -476,7 +486,7 @@ const fr: Dict = {
   directions: "Itinéraire",
   destination: "Destination",
   routeTo: "Trajet vers {s} · environ {n} min de marche",
-  mapNote: "Touchez une épingle ou choisissez une destination pour voir l’itinéraire à pied.",
+  mapNote: "Touchez une épingle, ou choisissez un service ou un pavillon comme destination, pour voir l’itinéraire à pied.",
   showOnMap: "Afficher le trajet sur la carte",
   nextDepartures: "Prochains départs",
   fromCampus: "Depuis {c}",
@@ -586,6 +596,16 @@ const fr: Dict = {
   undoRemoveLabel: "Annuler : remettre {s} dans les visites enregistrées",
   landmarkLabel: "{b} ({c}), pavillon du campus",
   landmarkNote: "Les carrés gris sont les principaux pavillons du campus (pour vous repérer).",
+  chooseDestination: "Choisissez un service ou un pavillon",
+  servicesGroup: "Services",
+  buildingsGroup: "Pavillons",
+  campusBuilding: "Pavillon du campus",
+  servicesHere: "Services dans ce pavillon",
+  noServicesHere: "Aucun service CampusQueue dans ce pavillon.",
+  dirAlreadyIn: "Vous êtes déjà dans {b}.",
+  dirArrive: "Vous êtes arrivé : {b}.",
+  otherCampusBuilding: "{b} est sur le campus {c}. Prenez la navette (voir l’onglet Navette).",
+  dirWalkNoTime: "Marchez le long de la rue principale jusqu’à {b} (aucun temps de marche dans les données d’exemple pour ce pavillon ; suivez la ligne sur la carte).",
 }
 
 const DICTS: Record<Lang, Dict> = { en, fr }

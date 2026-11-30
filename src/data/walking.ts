@@ -19,4 +19,20 @@ export const WALK_PAIRS: [string, string, number][] = [
   ['GM', 'CL', 5],
   ['GM', 'EV', 3],
   ['EV', 'CL', 4], // R1-09
+  // Version 3: Loyola buildings restored. Sample values from map distance (about 70 m/min + 1 min), not from the input package.
+  ['AD', 'CC', 2],
+  ['AD', 'SC', 3],
+  ['AD', 'SP', 3],
+  ['AD', 'VL', 3],
+  ['AD', 'CJ', 2],
+  ['CC', 'SC', 3],
+  ['CC', 'SP', 3],
+  ['CC', 'VL', 3],
+  ['CC', 'CJ', 3],
+  ['SC', 'SP', 5],
+  ['SC', 'VL', 2],
+  ['SC', 'CJ', 4],
+  ['SP', 'VL', 5],
+  ['SP', 'CJ', 3],
+  ['VL', 'CJ', 4],
 ]
