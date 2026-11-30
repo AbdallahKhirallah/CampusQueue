@@ -1,8 +1,8 @@
-# What is simulated in CampusQueue (Version 2)
+# What is simulated in CampusQueue (Version 3)
 
 CampusQueue is a front-end prototype with no backend and no database. Nothing in it is live or real. The website says so on Home (footer) and on every result screen ("How this is calculated" → "all times and estimates are simulated sample data").
 
-| What | How it is simulated | Changed in Version 2 |
+| What | How it is simulated | Changed in Version 2 / 3 |
 |---|---|---|
 | Services, hours, wait and service ranges | Fixed sample data in `src/data/services.ts`, from the team's input package. LB Café, Loyola Café, EV Snack Bar and GM Deli are fictional and labelled "(sample name)". | EV Snack Bar and GM Deli added (R1-07) |
 | Wait estimate source | Each service says "AI prediction from past weeks + student reports (simulated)" or "Posted by staff (simulated)". There is no AI and no report data: the range is the sample value. | Source shown with "(simulated)" and explained on the result screen (R1-02) |
@@ -12,7 +12,9 @@ CampusQueue is a front-end prototype with no backend and no database. Nothing in
 | Building floors | Sample floor counts used only for the From floor picker (`src/data/buildings.ts`). | New (R1-05) |
 | Clock | `?time=HH:MM&day=D` or a preset sets the app clock; `&paused=1` freezes it; `&speed=N` runs it N× faster. Without parameters the real time is used. | No |
 | Use my current location | Waits 1 s, then picks the campus building nearest a fixed mock position (ground floor). | Floor now resets to ground (choose another floor in the picker) |
-| Report the actual wait | Shows a confirmation only. Nothing is sent or stored, and the report does not change any estimate. | No |
+| Recent student reports | Three fixed sample reports per service (`sampleReports` in `src/data/services.ts`), each inside the service's sample wait range. Their age counts from the app clock at load ("12:04 PM (6 min ago)"). Labelled "Recent student reports (sample data)". | New in Version 3 (R2-02) |
+| Map landmarks | Main campus buildings drawn at approximate positions (`src/data/buildings.ts`). For orientation only: no verdicts, not in From/To, no walking times. | New in Version 3 (R2-04) |
+| Report the actual wait | Shows a confirmation only. Nothing is sent or stored. The report does not change any estimate and does not appear under Recent student reports. | No |
 | Refresh failure (M12), report failure (M19) | Forced from Demo controls. | No |
 | Shuttle times, delays and tracker | Simulated schedule (every 15 min, Mon–Fri) with fixed sample delays and 30-min trips. Bus positions are simulated. | No |
 | Map tiles | Real OpenStreetMap tiles (internet needed). Routes are straight lines between building points. | No |

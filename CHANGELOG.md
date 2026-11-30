@@ -1,5 +1,21 @@
 # Changelog
 
+## Version 3 (tag `v3.0`), Iteration 2 revisions
+
+Input: `docs/iteration-2/CampusQueue_Version3_Input_Round2_Findings.docx` (Round 2 testing of Version 2, participants P6–P9).
+The time calculation, essential tasks, test links (`?time=12:50&day=2`, `?preset=TEAM&paused=1`), demo presets and every Version 2 improvement are unchanged. The only rule that changed is the "Try instead" rule (R2-01).
+
+| Finding | Priority | Change | Files changed |
+|---|---|---|---|
+| R2-01 | High | "Try instead" lists only options with a better verdict than the current one. Uncertain → Fits options only. Doesn't fit → Fits options, then Uncertain ones under a separate **Might fit** heading ("Only if the wait is short. Still better than this option."). Fits → no "Try instead" section. When nothing is better, the existing "No other option fits your N min." is shown. Within a verdict, options are sorted by worst case, as before. | `src/lib/estimate.ts` (`alternatives`), `src/pages/ServiceDetailPage.tsx`, `src/lib/i18n.ts`, `tests/estimate.test.ts` |
+| R2-02 | Medium | In "How this is calculated", next to the estimate, a plain-words note on every result: "Wait times can vary from day to day. The range (6–17 min) shows the usual spread, and the verdict uses the longest wait, so you stay on the safe side. You make the final decision." Below it, the three most recent student reports for the service with their time and age, under "Recent student reports (sample data)". The reports are fixed sample values inside each service's wait range. No accuracy figures. | `src/data/types.ts`, `src/data/services.ts` (`sampleReports`), `src/lib/time.ts` (`CLOCK_START`), `src/pages/ServiceDetailPage.tsx`, `src/lib/i18n.ts`, `tests/estimate.test.ts` |
+| R2-03 | Low | Each row of Saved visits on Home has a remove button named "Remove <service> from saved visits" (44 px). One press removes the visit. The row is replaced by "<service> removed." and an **Undo** button, named "Undo: put <service> back in saved visits". Focus moves to Undo, because the pressed button is gone. Undo puts the visit back in the same place. The button on the visit page is unchanged. | `src/pages/HomePage.tsx`, `src/lib/i18n.ts` |
+| R2-04 | Low | The Maps tab shows the main campus buildings as labelled landmarks: a grey square with the code, plus the name, lifted above the point so service pins stay visible. They have no verdict and are not controls (`role="img"` with the name "CL Building (CL), campus building"). Shown: the buildings already in the data (MB, H, LB, EV, GM, CL; AD), plus ER, Faubourg (FB) and Grey Nuns (GN) on SGW and Central Building (CC), Science Complex (SP) and Vanier Library (VL) on Loyola. The extra buildings are landmarks only: they are not in From/To and have no walking times. The map note explains the grey squares. | `src/data/buildings.ts` (`EXTRA_LANDMARKS`, `landmarksFor`), `src/pages/MapsPage.tsx`, `src/lib/i18n.ts` |
+
+Not implemented, by design (findings document, Section 4): integration with the Concordia app, cross-campus destinations (shuttle trips), and any change beyond R2-02 for "following the recommendation".
+
+Other changes: the footer and README say "Version 3". Tests: 4 new alternatives tests (R2-01) and 1 sample-report test (R2-02); all 23 earlier tests are unchanged and pass. Total 28.
+
 ## Version 2 (tag `v2.0`), Iteration 1 revisions
 
 Input: `docs/iteration-1/CampusQueue_Version2_Input_Round1_Findings.docx` (Round 1 testing of Version 1, participants P1–P5).
