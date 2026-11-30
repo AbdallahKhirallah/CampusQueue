@@ -30,3 +30,24 @@ export function directions(
   steps.push(t('dirEnter', { b: tName, s: nm(service), f: floorText }))
   return steps
 }
+
+/** Directions to a building chosen as the Maps destination (no service, so no verdict). */
+export function directionsToBuilding(
+  target: { name: string; nameFr?: string; campus: string },
+  targetId: string,
+  from: Building | null,
+  fromFloor: number,
+  walkMin: number | null,
+  t: T,
+  nm: Nm = (x) => x.name,
+): string[] {
+  if (!from) return [t('enterWhere')]
+  if (from.campus !== target.campus) return [t('otherCampusBuilding', { b: nm(target), c: target.campus === 'LOY' ? 'Loyola' : 'SGW' })]
+  if (from.id === targetId) return [t('dirAlreadyIn', { b: nm(target) })]
+  const steps: string[] = []
+  if (fromFloor > 0) steps.push(t('dirStairs', { n: fromFloor, b: nm(from) }))
+  steps.push(t('dirLeave', { b: nm(from) }))
+  steps.push(walkMin === null ? t('dirWalkNoTime', { b: nm(target) }) : t('dirWalk', { b: nm(target), n: walkMin }))
+  steps.push(t('dirArrive', { b: nm(target) }))
+  return steps
+}

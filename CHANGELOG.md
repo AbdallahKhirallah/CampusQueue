@@ -16,6 +16,8 @@ Not implemented, by design (findings document, Section 4): integration with the 
 
 Loyola buildings restored (team request, November 30, 2026): Version 1 and 2 had only the Administration Building (AD) on Loyola. Central Building (CC), Student Centre (SC), Science Pavilion (SP), Vanier Library (VL) and Communication & Journalism (CJ), which were in the first version of the website, are back. They can be chosen in From/To (with their floors) and appear on the Loyola map. Their walking times are sample values from map distance (about 70 m/min + 1 min), marked in `src/data/walking.ts`. SGW buildings, SGW walking times, the test links and every SGW result are unchanged. The Loyola default route stays AD → AD. Files: `src/data/buildings.ts`, `src/data/walking.ts`.
 
+Buildings searchable as Maps destination (team request, November 30, 2026): the Destination list on Maps had only services. It now has two groups, Services and Buildings (every building on the current campus, e.g. Vanier Library (VL)). Choosing a building highlights it, draws the route line and opens a card with numbered walking directions from the From building and the CampusQueue services inside it (each opens its own card). Buildings without a walking time in the sample data (ER, FB, GN) say so instead of showing a time. No verdict is shown for a building. Files: `src/pages/MapsPage.tsx`, `src/lib/directions.ts` (`directionsToBuilding`), `src/lib/i18n.ts`.
+
 Other changes: the footer and README say "Version 3". Tests: 4 new alternatives tests (R2-01) and 1 sample-report test (R2-02); all 23 earlier tests are unchanged and pass. Total 28.
 
 ## Version 2 (tag `v2.0`), Iteration 1 revisions

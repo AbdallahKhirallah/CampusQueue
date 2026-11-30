@@ -16,6 +16,7 @@ Ready for Round 3: **yes**, with the open points listed at the end. The Version 
 | Saved visits list | Remove from the list in one step, Undo works, keyboard accessible (R2-03) | **Pass**: one press removes the visit; "Tim Hortons (Hall) removed." + Undo in its place, focused; Undo (Enter) restores it in the same place; Tab + Enter on "Remove LB Café from saved visits" works | Browser checks V7–V10 |
 | Maps tab, SGW and Loyola | Main buildings shown as labelled landmarks, distinct from service pins (R2-04) | **Pass**: SGW 9 landmarks, Loyola 6 (AD, CC, SC, SP, VL, CJ); grey squares with code + name, named for screen readers; SGW still has 7 service pins (round, coloured by verdict) | Browser checks V11–V14; screenshots |
 | Loyola buildings restored | All six Loyola buildings in From/To and on the map; SGW unchanged | **Pass**: From picker lists AD, CC, SC, SP, VL, CJ with floors; Loyola Café from Vanier Library, 30 min: worst case 11 min, Fits; all SGW checks unchanged | Browser checks V18, V19; screenshots |
+| Buildings as Maps destination | Every building of the campus can be chosen as destination, with directions | **Pass**: SGW list has 7 services + 9 buildings; Hall Building shows 4 min walk and Tim Hortons inside; Vanier Library from AD shows 3 min | Browser checks V20–V22 |
 | French | New text also translated | **Pass**: note, reports, "Pourrait convenir", remove/undo, landmark names; automated scan found no English | Browser checks V15–V17, L1 |
 | Round 3 with participants | Same four tasks and four UX questions; compare against Versions 1 and 2 | **Not done yet**: this is the team's Round 3 | — |
 
@@ -23,7 +24,7 @@ Ready for Round 3: **yes**, with the open points listed at the end. The Version 
 
 All Version 2 browser checks were rerun on Version 3 and pass: deterministic test sessions (D1, D2), worst-case explanation (R1–R7), minutes-or-time entry (N1–N5), complete floor list (F1–F3), four food options (M1), advisor with To = CL (A1–A3), French (L1, L2). Also Tasks 1–4 with the mouse (T1m–T4m2) and with the keyboard only (K1–K8), no sideways scroll at 320 px (W1), and no console errors (C1).
 
-Browser checks: **93 / 93 pass**. Script and results: `Phase3_Docs/V3_evidence/` (`Team180_V3_check_script.mjs`, `Team180_V3_check_results.csv`).
+Browser checks: **96 / 96 pass**. Script and results: `Phase3_Docs/V3_evidence/` (`Team180_V3_check_script.mjs`, `Team180_V3_check_results.csv`).
 
 ## Unit test output (`npm test`)
 

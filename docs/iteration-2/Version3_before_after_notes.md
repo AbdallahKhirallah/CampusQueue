@@ -9,6 +9,7 @@
 | R2-03 | Home, Saved visits | Rows were links only. To unsave, open the visit and use the button at the bottom. | Each row has a remove (×) button. The removed row shows "… removed." with Undo, which restores it. | Removed in one step, restored with Undo, works with the keyboard |
 | R2-04 | Maps tab, SGW and Loyola | Only service pins, the user's position and the next-class pin. | Main buildings shown as grey labelled squares (code + name), distinct from the round service pins. SGW: MB, H, LB, EV, GM, CL, ER, FB, GN. Loyola: AD, CC, SC, SP, VL, CJ. | Main buildings visible on both maps; service pins and routes unchanged |
 | Team request | Home (From/To) and Maps, Loyola | Only the Administration Building on Loyola. | Central Building, Student Centre, Science Pavilion, Vanier Library and Communication & Journalism restored (from the first version of the website), selectable with floors and shown on the map. | Loyola From/To lists six buildings |
+| Team request | Maps, Destination list | Only services could be chosen. | Services and Buildings groups; a building shows walking directions and the services inside. | Any building can be chosen as destination |
 
 ## Screenshots to take for the report (same link and steps on `v2.0` and `v3.0`)
 

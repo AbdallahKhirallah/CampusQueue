@@ -37,7 +37,7 @@ Add `?preset=KEY&paused=1`: `T1`, `T2`, `T3`, `TEAM`, `B20`, `B19`, `B14`, `BCLO
 | **Home** | SGW/Loyola; 15/30/45 min chips; time dialog (class start time **or** minutes, with live conversion); "Your route" card (From building and any of its floors, To building); search; categories; verdict badges (icon + word + colour); refresh; settings (EN/FR, default campus); saved visits (collapsed), each removable from the list with Undo. |
 | **Result** | Verdict with its meaning in words and the worst (or best) case defined; **Try instead** with better options only (Uncertain → Fits; Doesn't fit → Fits, then "Might fit"; none when the visit fits); time breakdown; **How this is calculated** with this trip's numbers, source, age, a day-to-day variation note, recent student reports (sample data) and the simulated-data note; report the actual wait; save the visit. |
 | **Shuttle** | Next departures with on time / delayed, full simulated schedule, simulated tracker. |
-| **Maps** | OpenStreetMap with service pins by verdict, main campus buildings as labelled grey landmarks, route line and numbered walking directions. |
+| **Maps** | OpenStreetMap with service pins by verdict, main campus buildings as labelled grey landmarks, a Destination list with services and buildings, route line and numbered walking directions. |
 
 ## How a fit is calculated (unchanged since Version 1)
 
