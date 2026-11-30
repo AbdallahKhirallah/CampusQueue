@@ -1,10 +1,10 @@
-# CampusQueue · Version 2
+# CampusQueue · Version 3
 
 Mobile-first web app for Concordia students: *Can I get this done before my next class?*
 Built from the Phase 2 high-fidelity prototype (Output C, SOEN 357, Team 180) with React, TypeScript, Vite, Tailwind CSS and Lucide icons. No backend and no database: all data is simulated sample data (see [SIMULATED.md](SIMULATED.md)).
 
-- Version 1: tag `v1.0`. Version 2: tag `v2.0`. Changes and the finding behind each one: [CHANGELOG.md](CHANGELOG.md).
-- Checks run on Version 2: [TESTING_READINESS.md](TESTING_READINESS.md).
+- Version 1: tag `v1.0`. Version 2: tag `v2.0`. Version 3: tag `v3.0`. Changes and the finding behind each one: [CHANGELOG.md](CHANGELOG.md).
+- Checks run on Version 3: [TESTING_READINESS.md](TESTING_READINESS.md).
 
 ## Run it
 
@@ -15,7 +15,7 @@ npm install
 npm run dev          # http://localhost:5173
 ```
 
-**Test link for participant sessions** (same as Round 1, values identical on every load):
+**Test link for participant sessions** (same as Rounds 1 and 2, values identical on every load):
 
 - `http://localhost:5173/?preset=TEAM&paused=1`: Tuesday 12:50 PM, from JMSB ground floor, To = CL, no time set, clock paused.
 - `http://localhost:5173/?time=12:50&day=2`: same clock, running. Values still do not change (test session).
@@ -34,12 +34,14 @@ Add `?preset=KEY&paused=1`: `T1`, `T2`, `T3`, `TEAM`, `B20`, `B19`, `B14`, `BCLO
 
 | Screen | What works |
 | --- | --- |
-| **Home** | SGW/Loyola; 15/30/45 min chips; time dialog (class start time **or** minutes, with live conversion); "Your route" card (From building and any of its floors, To building); search; categories; verdict badges (icon + word + colour); refresh; settings (EN/FR, default campus); saved visits (collapsed). |
-| **Result** | Verdict with its meaning in words and the worst (or best) case defined; Try instead; time breakdown; **How this is calculated** with this trip's numbers, source, age and the simulated-data note; report the actual wait; save the visit. |
+| **Home** | SGW/Loyola; 15/30/45 min chips; time dialog (class start time **or** minutes, with live conversion); "Your route" card (From building and any of its floors, To building); search; categories; verdict badges (icon + word + colour); refresh; settings (EN/FR, default campus); saved visits (collapsed), each removable from the list with Undo. |
+| **Result** | Verdict with its meaning in words and the worst (or best) case defined; **Try instead** with better options only (Uncertain → Fits; Doesn't fit → Fits, then "Might fit"; none when the visit fits); time breakdown; **How this is calculated** with this trip's numbers, source, age, a day-to-day variation note, recent student reports (sample data) and the simulated-data note; report the actual wait; save the visit. |
 | **Shuttle** | Next departures with on time / delayed, full simulated schedule, simulated tracker. |
-| **Maps** | OpenStreetMap with service pins by verdict, route line and numbered walking directions. |
+| **Maps** | OpenStreetMap with service pins by verdict, main campus buildings as labelled grey landmarks, route line and numbered walking directions. |
 
 ## How a fit is calculated (unchanged since Version 1)
+
+Only the "Try instead" rule changed in Version 3 (see CHANGELOG, R2-01).
 
 `best = walk there (+1 min if not on the ground floor) + shortest wait + service + walk to next class`; the worst case uses the longest wait and service time. Totals are rounded up.
 
@@ -59,4 +61,5 @@ src/
   components/  UI parts (time dialog, route card, verdict badge, sheets, map…)
   pages/       Home, Result, Shuttle, Maps
 docs/iteration-1/   Round 1 findings (input for Version 2) and before/after notes
+docs/iteration-2/   Round 2 findings (input for Version 3) and before/after notes
 ```

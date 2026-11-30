@@ -1,5 +1,5 @@
-import { RefreshCw, Search, Settings } from 'lucide-react'
-import { useState } from 'react'
+import { RefreshCw, Search, Settings, X } from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CampusToggle } from '../components/CampusToggle'
 import { Collapsible } from '../components/Collapsible'
@@ -24,7 +24,7 @@ const CATS: { id: Category | 'all'; key: 'catAll' | 'catFood' | 'catAdmin' | 'ca
 ]
 
 export function HomePage() {
-  const { t, nm, settings, campus, refresh, refreshing, loadError, lastUpdate, saved, evaluate } = useApp()
+  const { t, nm, settings, campus, refresh, refreshing, loadError, lastUpdate, saved, toggleSaved, evaluate } = useApp()
   const [query, setQuery] = useState('')
   const [cat, setCat] = useState<Category | 'all'>('all')
   const [settingsOpen, setSettingsOpen] = useState(false)
@@ -37,6 +37,22 @@ export function HomePage() {
       (!q || [s.name, s.nameFr ?? '', s.location, buildingById(s.building)?.nameFr ?? '', s.building].some((x) => x.toLowerCase().includes(q))),
   ).sort((a, b) => Number(a.campus !== campus) - Number(b.campus !== campus))
   const savedServices = SERVICES.filter((s) => saved.includes(s.id))
+  // R2-03: the removed visit keeps its place in the list as an Undo row until another one is removed.
+  const [removed, setRemoved] = useState<string | null>(null)
+  const undoRef = useRef<HTMLButtonElement>(null)
+  const listed = SERVICES.filter((s) => saved.includes(s.id) || s.id === removed)
+  const remove = (id: string) => {
+    toggleSaved(id)
+    setRemoved(id)
+  }
+  const undo = () => {
+    if (removed && !saved.includes(removed)) toggleSaved(removed)
+    setRemoved(null)
+  }
+  // The removed row's button is gone, so focus moves to Undo in the same place.
+  useEffect(() => {
+    if (removed) undoRef.current?.focus()
+  }, [removed])
 
   return (
     <div className="px-4 pt-[max(16px,env(safe-area-inset-top))]">
@@ -117,19 +133,41 @@ export function HomePage() {
           )}
         </section>
 
-        {/* R1-06: secondary content is collapsed behind a clear heading. */}
-        {savedServices.length > 0 && (
+        {/* R1-06: secondary content is collapsed behind a clear heading.
+            R2-03: each saved visit can be removed from the list in one step, with Undo in its place. */}
+        {listed.length > 0 && (
           <div className="rounded-xl border border-neutral-200 px-4">
             <Collapsible title={t('savedCount', { n: savedServices.length })}>
               <ul className="divide-y divide-neutral-200">
-                {savedServices.map((s) => (
-                  <li key={s.id}>
-                    <Link to={`/service/${s.id}`} className="flex min-h-12 items-center justify-between gap-3 py-2 text-[16px]">
-                      {nm(s)}
-                      <FitBadge status={evaluate(s).status} />
-                    </Link>
-                  </li>
-                ))}
+                {listed.map((s) =>
+                  s.id === removed ? (
+                    <li key={s.id} className="flex min-h-12 items-center justify-between gap-3 py-2 text-[16px]">
+                      <span className="text-neutral-700">{t('savedRemoved', { s: nm(s) })}</span>
+                      <button
+                        ref={undoRef}
+                        onClick={undo}
+                        aria-label={t('undoRemoveLabel', { s: nm(s) })}
+                        className="min-h-11 shrink-0 rounded-lg border border-brand px-4 font-semibold text-brand-tab active:bg-brand/10"
+                      >
+                        {t('undo')}
+                      </button>
+                    </li>
+                  ) : (
+                    <li key={s.id} className="flex items-center gap-1">
+                      <Link to={`/service/${s.id}`} className="flex min-h-12 min-w-0 flex-1 items-center justify-between gap-3 py-2 text-[16px]">
+                        {nm(s)}
+                        <FitBadge status={evaluate(s).status} />
+                      </Link>
+                      <button
+                        onClick={() => remove(s.id)}
+                        aria-label={t('removeSavedLabel', { s: nm(s) })}
+                        className="-mr-2 flex h-11 w-11 shrink-0 items-center justify-center rounded-full text-neutral-600 active:bg-neutral-100"
+                      >
+                        <X size={20} aria-hidden />
+                      </button>
+                    </li>
+                  ),
+                )}
               </ul>
             </Collapsible>
           </div>

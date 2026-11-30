@@ -1,4 +1,4 @@
-import type { Building, Campus } from './types'
+import type { Building, Campus, LatLng } from './types'
 
 /**
  * Buildings from the team's input package (02_data/buildings.json). JMSB keeps the id "MB".
@@ -23,6 +23,28 @@ export const buildingById = (id: string | null | undefined) =>
 export const floorsOf = (b: Building | null) => Array.from({ length: (b?.floors ?? 0) + 1 }, (_, i) => i)
 
 export const buildingsFor = (campus: Campus) => BUILDINGS.filter((b) => b.campus === campus)
+
+/**
+ * R2-04: main campus buildings shown on the map as labelled landmarks (orientation only, no verdicts).
+ * The buildings above are included; the extra ones below are only landmarks: they are not offered in
+ * From / To and have no walking times, so the calculation does not change. Positions are approximate.
+ */
+export interface Landmark {
+  code: string
+  name: string
+  nameFr?: string
+  campus: Campus
+  pos: LatLng
+}
+export const EXTRA_LANDMARKS: Landmark[] = [
+  { code: 'ER', name: 'ER Building', nameFr: 'Pavillon ER', campus: 'SGW', pos: { lat: 45.49660, lng: -73.58005 } },
+  { code: 'FB', name: 'Faubourg Building', nameFr: 'Pavillon Faubourg', campus: 'SGW', pos: { lat: 45.49455, lng: -73.57785 } },
+  { code: 'GN', name: 'Grey Nuns Building', nameFr: 'Pavillon des Sœurs Grises', campus: 'SGW', pos: { lat: 45.49360, lng: -73.57735 } },
+  { code: 'CC', name: 'Central Building', nameFr: 'Pavillon central', campus: 'LOY', pos: { lat: 45.45826, lng: -73.64030 } },
+  { code: 'SP', name: 'Science Complex', nameFr: 'Complexe des sciences', campus: 'LOY', pos: { lat: 45.45750, lng: -73.64170 } },
+  { code: 'VL', name: 'Vanier Library', nameFr: 'Bibliothèque Vanier', campus: 'LOY', pos: { lat: 45.45871, lng: -73.63840 } },
+]
+export const landmarksFor = (campus: Campus): Landmark[] => [...BUILDINGS, ...EXTRA_LANDMARKS].filter((b) => b.campus === campus)
 
 /** Defaults for the From / To fields (spec T1: JMSB → CL). */
 export const DEFAULT_ROUTE: Record<Campus, { from: string; to: string }> = {

@@ -7,15 +7,15 @@ import { ReportWaitSheet } from '../components/ReportWaitSheet'
 import { StatusBanner } from '../components/StatusBanner'
 import { buildingById } from '../data/buildings'
 import { SERVICES, serviceById } from '../data/services'
-import { alternatives as findAlternatives, staleMessage } from '../lib/estimate'
+import { alternatives as findAlternatives, formatTime, staleMessage } from '../lib/estimate'
 import { campusName, sourceText } from '../lib/serviceText'
-import { hoursRows } from '../lib/time'
+import { CLOCK_START, hoursRows, minutesOfDay } from '../lib/time'
 import { useApp } from '../state/context'
 
 export function ServiceDetailPage() {
   const { id } = useParams()
   const navigate = useNavigate()
-  const { t, nm, settings, evaluate, estimateAge, from, fromFloor, to, saved, toggleSaved, showToast, availableMinutes } = useApp()
+  const { t, nm, settings, evaluate, estimateAge, from, fromFloor, to, saved, toggleSaved, showToast, availableMinutes, now } = useApp()
   const [sheet, setSheet] = useState<'report' | null>(null)
   const service = serviceById(id)
 
@@ -32,9 +32,27 @@ export function ServiceDetailPage() {
 
   const ev = evaluate(service)
   const ago = estimateAge(service.id)
+  const elapsed = Math.max(0, Math.floor((now.getTime() - CLOCK_START.getTime()) / 60_000))
   const stale = staleMessage(ago, settings.lang)
   const isSaved = saved.includes(service.id)
   const alts = ev.status === 'maybe' || ev.status === 'nofit' ? findAlternatives(SERVICES, service, evaluate) : []
+  const fitAlts = alts.filter((a) => a.ev.status === 'fits')
+  const mightAlts = alts.filter((a) => a.ev.status === 'maybe')
+  const altList = (items: typeof alts) => (
+    <ul>
+      {items.map(({ s, ev: aev }) => (
+        <li key={s.id}>
+          <Link to={`/service/${s.id}`} replace className="flex min-h-11 items-center justify-between gap-3 py-1.5 pl-2 text-[16px]">
+            <span>
+              {nm(s)}
+              <span className="block text-sm text-neutral-600">{t('worstCase', { n: aev.worst })}</span>
+            </span>
+            <FitBadge status={aev.status} />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
   const mins = (n: number) => t('minsValue', { n })
   const range = (r: [number, number]) => (r[0] === r[1] ? mins(r[0]) : t('rangeValue', { a: r[0], b: r[1] }))
   const building = buildingById(service.building)
@@ -98,26 +116,17 @@ export function ServiceDetailPage() {
       )}
 
       <div className="mt-5 space-y-5">
-        {/* 2. Try instead, directly under an Uncertain or Doesn't fit verdict */}
+        {/* 2. Try instead (R2-01): only better verdicts. Uncertain → Fits only; Doesn't fit → Fits, then "Might fit". */}
         {(ev.status === 'maybe' || ev.status === 'nofit') && (
           <Card>
             <h2 className="mb-1 text-[17px] font-semibold">{t('alternatives')}</h2>
-            {alts.length ? (
-              <ul>
-                {alts.map(({ s, ev: aev }) => (
-                  <li key={s.id}>
-                    <Link to={`/service/${s.id}`} replace className="flex min-h-11 items-center justify-between gap-3 py-1.5 pl-2 text-[16px]">
-                      <span>
-                        {nm(s)}
-                        <span className="block text-sm text-neutral-600">{t('worstCase', { n: aev.worst })}</span>
-                      </span>
-                      <FitBadge status={aev.status} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="pl-2 text-[16px]">{t('noAlt', { n: availableMinutes ?? 0 })}</p>
+            {fitAlts.length ? altList(fitAlts) : <p className="pl-2 text-[16px]">{t('noAlt', { n: availableMinutes ?? 0 })}</p>}
+            {mightAlts.length > 0 && (
+              <>
+                <h3 className="mt-3 pl-2 text-[16px] font-semibold">{t('mightFit')}</h3>
+                <p className="pl-2 text-sm text-neutral-600">{t('mightFitHint')}</p>
+                {altList(mightAlts)}
+              </>
             )}
           </Card>
         )}
@@ -160,6 +169,11 @@ export function ServiceDetailPage() {
             </div>
           )}
           <h3 className="mt-3 text-[16px] font-semibold">{t('calcWaitFromTitle')}</h3>
+          {/* R2-02: day-to-day variation in plain words, next to the estimate */}
+          <p className="mt-1 flex gap-2 rounded-lg bg-white px-3 py-2 text-[15px] leading-snug text-neutral-800">
+            <Info size={18} className="mt-0.5 shrink-0 text-brand-tab" aria-hidden />
+            <span>{t('varyNote', { r: range(ev.wait) })}</span>
+          </p>
           <dl className="mt-1 space-y-1 text-[16px]">
             <Row label={t('source')} value={sourceText(service, t)} stack />
             <Row label={t('lastUpdated')} value={t('minAgo', { n: ago })} />
@@ -175,6 +189,19 @@ export function ServiceDetailPage() {
             <p>{t('calcUpdated', { n: ago })}</p>
             <p className="font-semibold">{t('calcSimulated')}</p>
           </div>
+          {/* R2-02: most recent student wait reports, labelled as sample data */}
+          <h3 id="reports-h" className="mt-3 text-[16px] font-semibold">{t('reportsTitle')}</h3>
+          <ul aria-labelledby="reports-h" className="mt-1 space-y-1 text-[15px]">
+            {service.sampleReports.map((r) => {
+              const n = r.minutesAgo + elapsed
+              return (
+                <li key={r.minutesAgo} className="flex justify-between gap-3 pl-1">
+                  <span>{t('reportWhen', { t: formatTime(minutesOfDay(now) - n, settings.lang), n })}</span>
+                  <span className="shrink-0 font-semibold">{t('reportWaited', { w: r.wait })}</span>
+                </li>
+              )
+            })}
+          </ul>
         </Card>
 
         {/* 5. Always: final decision note */}
