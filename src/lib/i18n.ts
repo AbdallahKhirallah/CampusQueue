@@ -289,6 +289,8 @@ const en = {
   savedRemoved: "{s} removed.",
   undo: "Undo",
   undoRemoveLabel: "Undo: put {s} back in saved visits",
+  landmarkLabel: "{b} ({c}), campus building",
+  landmarkNote: "Grey squares are main campus buildings (for orientation).",
 }
 
 type Dict = typeof en
@@ -582,6 +584,8 @@ const fr: Dict = {
   savedRemoved: "{s} retiré.",
   undo: "Annuler",
   undoRemoveLabel: "Annuler : remettre {s} dans les visites enregistrées",
+  landmarkLabel: "{b} ({c}), pavillon du campus",
+  landmarkNote: "Les carrés gris sont les principaux pavillons du campus (pour vous repérer).",
 }
 
 const DICTS: Record<Lang, Dict> = { en, fr }

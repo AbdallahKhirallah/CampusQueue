@@ -5,7 +5,7 @@ import { CampusToggle } from '../components/CampusToggle'
 import { FitBadge } from '../components/FitBadge'
 import { FilledPin } from '../components/icons'
 import { TileMap, type MapMarker } from '../components/TileMap'
-import { buildingById, CAMPUS_CENTER } from '../data/buildings'
+import { buildingById, CAMPUS_CENTER, landmarksFor, type Landmark } from '../data/buildings'
 import { SERVICES } from '../data/services'
 import type { Category, Service } from '../data/types'
 import type { FitStatus } from '../lib/estimate'
@@ -45,6 +45,20 @@ function ServicePin({ service, status, active, onClick }: { service: Service; st
   )
 }
 
+/** R2-04: main building as a landmark: square code tile + name, grey, no verdict, not a control. */
+function LandmarkTag({ b }: { b: Landmark }) {
+  const { nm, t } = useApp()
+  return (
+    <span role="img" aria-label={t('landmarkLabel', { b: nm(b), c: b.code })} className="pointer-events-none flex flex-col items-center pb-5">
+      <span className="flex items-center gap-1 rounded-md bg-white/90 py-0.5 pr-1.5 pl-0.5 shadow-sm ring-1 ring-neutral-400">
+      <span className="flex h-5 min-w-5 items-center justify-center rounded-sm bg-neutral-700 px-0.5 text-[10px] font-bold text-white">{b.code}</span>
+      <span className="max-w-36 truncate text-[10px] font-medium text-neutral-800">{nm(b)}</span>
+      </span>
+      <span className="h-2 w-px bg-neutral-500" />
+    </span>
+  )
+}
+
 export function MapsPage() {
   const { t, nm, campus, evaluate, from, fromFloor, to, settings, now } = useApp()
   const [selectedId, setSelectedId] = useState<string | null>(null)
@@ -53,6 +67,7 @@ export function MapsPage() {
   const selected = services.find((s) => s.id === selectedId) ?? null
 
   const markers: MapMarker[] = [
+    ...landmarksFor(campus).map((b) => ({ id: `lm-${b.code}`, pos: b.pos, anchor: 'bottom' as const, z: 1, node: <LandmarkTag b={b} /> })),
     ...services.map((s) => ({
       id: s.id,
       pos: s.pos,
@@ -113,7 +128,7 @@ export function MapsPage() {
       </div>
       {!selected && (
         <p className="absolute inset-x-4 bottom-[96px] z-20 rounded-xl bg-white/95 px-4 py-2 text-sm text-neutral-700 shadow" onClick={(e) => e.stopPropagation()}>
-          {t('mapNote')}
+          {t('mapNote')} {t('landmarkNote')}
         </p>
       )}
 
