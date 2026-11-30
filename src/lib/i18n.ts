@@ -285,6 +285,10 @@ const en = {
   reportsTitle: "Recent student reports (sample data)",
   reportWhen: "{t} ({n} min ago)",
   reportWaited: "waited {w} min",
+  removeSavedLabel: "Remove {s} from saved visits",
+  savedRemoved: "{s} removed.",
+  undo: "Undo",
+  undoRemoveLabel: "Undo: put {s} back in saved visits",
 }
 
 type Dict = typeof en
@@ -574,6 +578,10 @@ const fr: Dict = {
   reportsTitle: "Signalements récents d’étudiants (données d’exemple)",
   reportWhen: "{t} (il y a {n} min)",
   reportWaited: "attente de {w} min",
+  removeSavedLabel: "Retirer {s} des visites enregistrées",
+  savedRemoved: "{s} retiré.",
+  undo: "Annuler",
+  undoRemoveLabel: "Annuler : remettre {s} dans les visites enregistrées",
 }
 
 const DICTS: Record<Lang, Dict> = { en, fr }
