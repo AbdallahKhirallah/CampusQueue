@@ -125,13 +125,22 @@ export function evaluate(service: Service, wait: [number, number], ctx: RouteCon
   return { ...ev, status: 'nofit', reason: t('reasonNofit', { b: best, a }) }
 }
 
-/** "Try instead": same category and campus, open, not the current one; Fits first, then Uncertain, by worst case. */
+/**
+ * "Try instead" (R2-01): same category and campus, open on arrival, not the current one, and only
+ * options with a better verdict than the current one:
+ *   current Uncertain   → Fits options only;
+ *   current Doesn't fit → Fits options, then Uncertain ones (shown under "Might fit");
+ *   current Fits / no verdict → none.
+ * Within a verdict, sorted by worst case.
+ */
 export function alternatives(all: Service[], current: Service, evalFn: (s: Service) => Evaluation) {
   const rank = { fits: 0, maybe: 1, nofit: 2 }
+  const cur = evalFn(current).status
+  if (cur !== 'maybe' && cur !== 'nofit') return []
   return all
     .filter((s) => s.id !== current.id && s.category === current.category && s.campus === current.campus)
     .map((s) => ({ s, ev: evalFn(s) }))
-    .filter(({ ev }) => !ev.closed && (ev.status === 'fits' || ev.status === 'maybe'))
+    .filter(({ ev }) => !ev.closed && ev.status !== null && rank[ev.status] < rank[cur])
     .sort((x, y) => rank[x.ev.status!] - rank[y.ev.status!] || x.ev.worst - y.ev.worst)
 }
 

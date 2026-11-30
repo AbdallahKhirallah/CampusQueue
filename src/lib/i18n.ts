@@ -279,6 +279,8 @@ const en = {
   demoFailReport: "Make the next report fail (M19)",
   demoStale: "Tim Hortons estimate is 75 min old (M14)",
   demoTest: "Test session: waits stay the same on every load and refresh.",
+  mightFit: "Might fit",
+  mightFitHint: "Only if the wait is short. Still better than this option.",
 }
 
 type Dict = typeof en
@@ -562,6 +564,8 @@ const fr: Dict = {
   demoFailReport: "Faire échouer le prochain signalement (M19)",
   demoStale: "L’estimation de Tim Hortons date de 75 min (M14)",
   demoTest: "Séance de test : les attentes restent les mêmes à chaque chargement et actualisation.",
+  mightFit: "Pourrait convenir",
+  mightFitHint: "Seulement si l’attente est courte. Quand même mieux que cette option.",
 }
 
 const DICTS: Record<Lang, Dict> = { en, fr }

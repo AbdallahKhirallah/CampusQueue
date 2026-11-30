@@ -35,6 +35,23 @@ export function ServiceDetailPage() {
   const stale = staleMessage(ago, settings.lang)
   const isSaved = saved.includes(service.id)
   const alts = ev.status === 'maybe' || ev.status === 'nofit' ? findAlternatives(SERVICES, service, evaluate) : []
+  const fitAlts = alts.filter((a) => a.ev.status === 'fits')
+  const mightAlts = alts.filter((a) => a.ev.status === 'maybe')
+  const altList = (items: typeof alts) => (
+    <ul>
+      {items.map(({ s, ev: aev }) => (
+        <li key={s.id}>
+          <Link to={`/service/${s.id}`} replace className="flex min-h-11 items-center justify-between gap-3 py-1.5 pl-2 text-[16px]">
+            <span>
+              {nm(s)}
+              <span className="block text-sm text-neutral-600">{t('worstCase', { n: aev.worst })}</span>
+            </span>
+            <FitBadge status={aev.status} />
+          </Link>
+        </li>
+      ))}
+    </ul>
+  )
   const mins = (n: number) => t('minsValue', { n })
   const range = (r: [number, number]) => (r[0] === r[1] ? mins(r[0]) : t('rangeValue', { a: r[0], b: r[1] }))
   const building = buildingById(service.building)
@@ -98,26 +115,17 @@ export function ServiceDetailPage() {
       )}
 
       <div className="mt-5 space-y-5">
-        {/* 2. Try instead, directly under an Uncertain or Doesn't fit verdict */}
+        {/* 2. Try instead (R2-01): only better verdicts. Uncertain → Fits only; Doesn't fit → Fits, then "Might fit". */}
         {(ev.status === 'maybe' || ev.status === 'nofit') && (
           <Card>
             <h2 className="mb-1 text-[17px] font-semibold">{t('alternatives')}</h2>
-            {alts.length ? (
-              <ul>
-                {alts.map(({ s, ev: aev }) => (
-                  <li key={s.id}>
-                    <Link to={`/service/${s.id}`} replace className="flex min-h-11 items-center justify-between gap-3 py-1.5 pl-2 text-[16px]">
-                      <span>
-                        {nm(s)}
-                        <span className="block text-sm text-neutral-600">{t('worstCase', { n: aev.worst })}</span>
-                      </span>
-                      <FitBadge status={aev.status} />
-                    </Link>
-                  </li>
-                ))}
-              </ul>
-            ) : (
-              <p className="pl-2 text-[16px]">{t('noAlt', { n: availableMinutes ?? 0 })}</p>
+            {fitAlts.length ? altList(fitAlts) : <p className="pl-2 text-[16px]">{t('noAlt', { n: availableMinutes ?? 0 })}</p>}
+            {mightAlts.length > 0 && (
+              <>
+                <h3 className="mt-3 pl-2 text-[16px] font-semibold">{t('mightFit')}</h3>
+                <p className="pl-2 text-sm text-neutral-600">{t('mightFitHint')}</p>
+                {altList(mightAlts)}
+              </>
             )}
           </Card>
         )}
