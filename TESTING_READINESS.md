@@ -14,7 +14,8 @@ Ready for Round 3: **yes**, with the open points listed at the end. The Version 
 | A service that Fits | No "Try instead" section (R2-01) | **Pass**: Birks, T1, 30 min | Unit test; browser check V4 |
 | Any result screen | Day-to-day variation note visible; recent reports shown and labelled as sample (R2-02) | **Pass** on Birks, Tim Hortons, Health Services, Academic advisor and LB Café: note shown, "Recent student reports (sample data)" with 3 reports and their times | Unit test; browser checks V5, V6 |
 | Saved visits list | Remove from the list in one step, Undo works, keyboard accessible (R2-03) | **Pass**: one press removes the visit; "Tim Hortons (Hall) removed." + Undo in its place, focused; Undo (Enter) restores it in the same place; Tab + Enter on "Remove LB Café from saved visits" works | Browser checks V7–V10 |
-| Maps tab, SGW and Loyola | Main buildings shown as labelled landmarks, distinct from service pins (R2-04) | **Pass**: SGW 9 landmarks, Loyola 4; grey squares with code + name, named for screen readers; SGW still has 7 service pins (round, coloured by verdict) | Browser checks V11–V14; screenshots |
+| Maps tab, SGW and Loyola | Main buildings shown as labelled landmarks, distinct from service pins (R2-04) | **Pass**: SGW 9 landmarks, Loyola 6 (AD, CC, SC, SP, VL, CJ); grey squares with code + name, named for screen readers; SGW still has 7 service pins (round, coloured by verdict) | Browser checks V11–V14; screenshots |
+| Loyola buildings restored | All six Loyola buildings in From/To and on the map; SGW unchanged | **Pass**: From picker lists AD, CC, SC, SP, VL, CJ with floors; Loyola Café from Vanier Library, 30 min: worst case 11 min, Fits; all SGW checks unchanged | Browser checks V18, V19; screenshots |
 | French | New text also translated | **Pass**: note, reports, "Pourrait convenir", remove/undo, landmark names; automated scan found no English | Browser checks V15–V17, L1 |
 | Round 3 with participants | Same four tasks and four UX questions; compare against Versions 1 and 2 | **Not done yet**: this is the team's Round 3 | — |
 
@@ -22,7 +23,7 @@ Ready for Round 3: **yes**, with the open points listed at the end. The Version 
 
 All Version 2 browser checks were rerun on Version 3 and pass: deterministic test sessions (D1, D2), worst-case explanation (R1–R7), minutes-or-time entry (N1–N5), complete floor list (F1–F3), four food options (M1), advisor with To = CL (A1–A3), French (L1, L2). Also Tasks 1–4 with the mouse (T1m–T4m2) and with the keyboard only (K1–K8), no sideways scroll at 320 px (W1), and no console errors (C1).
 
-Browser checks: **91 / 91 pass**. Script and results: `Phase3_Docs/V3_evidence/` (`Team180_V3_check_script.mjs`, `Team180_V3_check_results.csv`).
+Browser checks: **93 / 93 pass**. Script and results: `Phase3_Docs/V3_evidence/` (`Team180_V3_check_script.mjs`, `Team180_V3_check_results.csv`).
 
 ## Unit test output (`npm test`)
 
@@ -63,7 +64,7 @@ Browser checks: **91 / 91 pass**. Script and results: `Phase3_Docs/V3_evidence/`
 ## Not done, partly done, or different from the findings document
 
 1. **Health Services and "Might fit":** see the table above. No health service was added, because the findings allow data changes only where a finding asks for them.
-2. **Landmark positions** are approximate. They were checked against the OpenStreetMap labels on screen; ER, FB, GN, CC and SP are estimates. The team should look at both maps and report any building in the wrong place. The extra landmarks cannot be chosen as From/To, because they have no walking times.
+2. **Landmark and Loyola building positions** are approximate. They were checked against the OpenStreetMap labels on screen; ER, FB, GN, CC, SC, SP and CJ are estimates. The team should look at both maps and report any building in the wrong place. The SGW extras cannot be chosen as From/To, because they have no walking times. Loyola walking times are sample values from map distance, not from the input package.
 3. **Sample reports** are fixed values for each service, inside its sample range. Their times count from the app clock at load, so in a paused test session they always read the same. A report sent with "Report the actual wait" still does not appear in the list. Unchanged since Version 1, and noted in SIMULATED.md.
 4. **Undo row:** it stays until another visit is removed or the user leaves Home; there is no timeout, so keyboard and screen-reader users have time to reach it. Focus moves to Undo after a removal, because the pressed button no longer exists.
 5. **Team documents for Round 3:** the task wording, test link and success criteria are unchanged. At Task 3 with To = H (25 min), Tim Hortons fits, so there is no "Try instead" section. With To = CL, Tim Hortons is Uncertain (17/28) and "Try instead" lists LB Café (14), GM Deli (21) and EV Snack Bar (23), all Fits.

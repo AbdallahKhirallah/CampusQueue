@@ -14,6 +14,12 @@ export const BUILDINGS: Building[] = [
   { id: 'CL', code: 'CL', name: 'CL Building', nameFr: 'Pavillon CL', campus: 'SGW', pos: { lat: 45.49427, lng: -73.57912 }, floors: 6 },
   // Loyola (NDG)
   { id: 'AD', code: 'AD', name: 'Administration Building', nameFr: 'Pavillon administratif', campus: 'LOY', pos: { lat: 45.45803, lng: -73.63965 }, floors: 3 },
+  // Version 3: Loyola buildings restored (they were in the first version of the website). Positions approximate, floors sample values.
+  { id: 'CC', code: 'CC', name: 'Central Building', nameFr: 'Pavillon central', campus: 'LOY', pos: { lat: 45.45832, lng: -73.64042 }, floors: 3 },
+  { id: 'SC', code: 'SC', name: 'Student Centre', nameFr: 'Centre étudiant', campus: 'LOY', pos: { lat: 45.45903, lng: -73.63905 }, floors: 2 },
+  { id: 'SP', code: 'SP', name: 'Science Pavilion', nameFr: 'Pavillon des sciences', campus: 'LOY', pos: { lat: 45.45737, lng: -73.64165 }, floors: 4 },
+  { id: 'VL', code: 'VL', name: 'Vanier Library', nameFr: 'Bibliothèque Vanier', campus: 'LOY', pos: { lat: 45.45871, lng: -73.63840 }, floors: 3 },
+  { id: 'CJ', code: 'CJ', name: 'Communication & Journalism', nameFr: 'Communication et journalisme', campus: 'LOY', pos: { lat: 45.45732, lng: -73.64030 }, floors: 3 },
 ]
 
 export const buildingById = (id: string | null | undefined) =>
@@ -40,9 +46,6 @@ export const EXTRA_LANDMARKS: Landmark[] = [
   { code: 'ER', name: 'ER Building', nameFr: 'Pavillon ER', campus: 'SGW', pos: { lat: 45.49660, lng: -73.58005 } },
   { code: 'FB', name: 'Faubourg Building', nameFr: 'Pavillon Faubourg', campus: 'SGW', pos: { lat: 45.49455, lng: -73.57785 } },
   { code: 'GN', name: 'Grey Nuns Building', nameFr: 'Pavillon des Sœurs Grises', campus: 'SGW', pos: { lat: 45.49360, lng: -73.57735 } },
-  { code: 'CC', name: 'Central Building', nameFr: 'Pavillon central', campus: 'LOY', pos: { lat: 45.45826, lng: -73.64030 } },
-  { code: 'SP', name: 'Science Complex', nameFr: 'Complexe des sciences', campus: 'LOY', pos: { lat: 45.45750, lng: -73.64170 } },
-  { code: 'VL', name: 'Vanier Library', nameFr: 'Bibliothèque Vanier', campus: 'LOY', pos: { lat: 45.45871, lng: -73.63840 } },
 ]
 export const landmarksFor = (campus: Campus): Landmark[] => [...BUILDINGS, ...EXTRA_LANDMARKS].filter((b) => b.campus === campus)
 
