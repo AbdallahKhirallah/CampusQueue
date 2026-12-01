@@ -9,7 +9,8 @@ import { AppProvider } from './state/AppProvider'
 export default function App() {
   return (
     <AppProvider>
-      <BrowserRouter>
+      {/* Works at the root of a domain or under a sub-path (npm run build:subpath, e.g. GitHub Pages). */}
+      <BrowserRouter basename={import.meta.env.BASE_URL.replace(/\/$/, '') || '/'}>
         <Routes>
           <Route element={<AppShell />}>
             <Route index element={<HomePage />} />

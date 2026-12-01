@@ -1,5 +1,24 @@
 # Changelog
 
+## Version 4 (final, tag `v4.0`), Iteration 3 revisions
+
+Input: `docs/iteration-3/Team180_CampusQueue_Version4_Input_Round3_Findings.docx` (Round 3 testing of Version 3, participants P10–P12, Scenario B).
+How verdicts are decided and how times are calculated are unchanged: every calculation test from Version 3 passes without edits. R3-01 and R3-02 only add explanations derived from the same numbers. Every Version 2 and Version 3 improvement, all presets and both scenarios are kept. Final checks: [FINAL_VERIFICATION.md](FINAL_VERIFICATION.md).
+
+| Finding | Priority | Change | Files changed |
+|---|---|---|---|
+| R3-01 | High | The Uncertain label is now **"Uncertain: might fit"** everywhere (badge and result banner; icon + word + colour unchanged). The banner says **"Fits only if the wait is X min or less. Expected wait: A–B min."** with X = time available − walk there − longest service − walk to class, rounded down. It then shows both outcomes, each with an icon: "Short wait (A min): N min total, you make it." and "Long wait (B min): M min total, you are late." The worst-case definition and "You have N min." stay. In the rare case where X is below the shortest wait (the best case fits only when the service is also at its shortest), it says "Fits only if both the wait and the service are as short as possible." | `src/lib/estimate.ts` (`waitThreshold`), `src/pages/ServiceDetailPage.tsx`, `src/lib/i18n.ts`, `tests/estimate.test.ts` |
+| R3-02 | Medium | Under the time breakdown, the worst case as one sum: **"Worst case = 3 walk + 60 wait + 15 service + 3 walk to class = 81 min"**. The longest wait is highlighted, with the note "The longest wait (highlighted) is only one part of the worst case." A fractional walk shows "24.5, rounded up to 25 min". The plain-words definition is kept. | `src/lib/estimate.ts` (`worstSum`), `src/pages/ServiceDetailPage.tsx`, `src/lib/i18n.ts`, `tests/estimate.test.ts` |
+| R3-03 | Medium | A **Save** (bookmark) button next to the service name. It is named "Save this visit", has `aria-pressed` and is 44 px high. It and the bottom button use the same action, so they always agree. To reduce crowding, these stay visible: verdict and reason, Try instead, time breakdown with the sum, "About this estimate" (source, last updated, stale warning, simulated-data note) and the final-decision line. These become expandable sections, closed by default (buttons with `aria-expanded`, Enter/Space): **How this is calculated**, **Wait times vary from day to day** and **Recent student reports (sample data)**. | `src/pages/ServiceDetailPage.tsx`, `src/components/Collapsible.tsx`, `src/lib/i18n.ts` |
+| R3-04 | Low | A **"Saved (N)"** button under the Home header, shown when there are saved visits. It opens the Saved visits list, scrolls to it (instantly with reduced motion) and moves focus to its heading. Name: "Saved (N): go to saved visits". The rest of Home keeps its order. | `src/pages/HomePage.tsx`, `src/components/Collapsible.tsx`, `src/lib/i18n.ts` |
+| R3-05 | Low | `?time=HH:MM&day=N(&paused=1)` sets the demo clock reliably. An explicit time or day in the URL now wins over a preset's clock: in Version 3, a link that also carried `preset=TEAM` showed 12:50 PM. Common spellings are read (14:00, 14h00, 1400, 2pm; day 0–7 or a day name). An unreadable value shows a notice in Demo controls, which now also shows the demo clock ("Demo clock: Tuesday, 2:00 PM"). On a fresh load, Version 3 already read `?time=14:00&day=2&paused=1` correctly; the team's failure could not be reproduced exactly (see FINAL_VERIFICATION.md). | `src/lib/clock.ts` (new), `src/lib/time.ts`, `src/components/DemoPanel.tsx`, `src/lib/i18n.ts`, `tests/clock.test.ts` (new) |
+
+Not implemented, by design (findings document, Section 4): no new trust feature and no change to the 60-minute stale threshold, no change to "Try instead" (the Version 3 rule stays), no cross-campus trips or Concordia app integration.
+
+Final website access (handout): the static build works at the root of a domain or under a sub-path. `BrowserRouter` uses the build's base path. `npm run build:subpath` builds for `/CampusQueue/` (GitHub Pages) and copies `index.html` to `404.html`. `public/_redirects` (Netlify) and `vercel.json` (Vercel) send every path to `index.html`. Files: `src/App.tsx`, `package.json`, `public/_redirects`, `vercel.json`.
+
+Other changes: footer "CampusQueue · Version 4 (final)". Tests: 3 for R3-01, 2 for R3-02 and 4 for R3-05 (37 in total, 28 of them unchanged from Version 3). New documents: `FINAL_VERIFICATION.md`, `docs/iteration-3/Version4_before_after_notes.md`.
+
 ## Version 3 (tag `v3.0`), Iteration 2 revisions
 
 Input: `docs/iteration-2/CampusQueue_Version3_Input_Round2_Findings.docx` (Round 2 testing of Version 2, participants P6–P9).

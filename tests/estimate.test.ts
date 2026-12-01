@@ -174,3 +174,42 @@ test('R2-02: every service has recent sample reports, newest first, inside its s
     for (const r of s.sampleReports) assert.ok(r.wait >= s.wait[0] && r.wait <= s.wait[1], `${s.id} report ${r.wait} in ${s.wait}`)
   }
 })
+
+// ---- Version 4 ----
+test('R3-01: Health Services from the Hall Building ground floor, 60 min → 51/81 Uncertain, threshold X = 39', () => {
+  const r = ev('health', ctx('14:00', 'H', 'H', 60))
+  assert.deepEqual([r.best, r.worst, r.status], [51, 81, 'maybe'])
+  assert.equal(C.waitThreshold(r), 39) // 60 − 3 walk − 15 service − 3 walk to class
+})
+test('R3-01: Scenario B, class at 2:20 (20 min): Tim Hortons 10/21 Uncertain, threshold 16 (same building: 20 − 4 service); LB Café 11/13 Fits', () => {
+  const r = ev('timhortons', ctx('14:00', 'H', 'H', 20))
+  assert.deepEqual([r.best, r.worst, r.status, C.waitThreshold(r)], [10, 21, 'maybe', 16])
+  check('lbcafe', ctx('14:00', 'H', 'H', 20), 11, 13, 'fits')
+})
+test('R3-01: the threshold is the longest wait that still fits (derived from the same numbers as the verdict)', () => {
+  const s = byId('health'), c = ctx('14:00', 'H', 'H', 60)
+  const x = C.waitThreshold(ev('health', c))!
+  assert.equal(C.evaluate(s, [x, x], c).status, 'fits')
+  assert.notEqual(C.evaluate(s, [x + 1, x + 1], c).status, 'fits')
+  assert.equal(C.waitThreshold(ev('health', ctx('14:00', 'H', 'H', null))), null)
+})
+test('R3-02: the worst-case sum equals the worst case for every service, route, floor and time', () => {
+  let n = 0
+  for (const s of SERVICES.filter((x) => x.campus === 'SGW'))
+    for (const [from, to] of [['MB', 'CL'], ['H', 'H'], ['EV', 'LB'], ['MB', null], ['GM', 'EV']] as const)
+      for (const floor of [0, 3])
+        for (const a of [null, 15, 30, 60]) {
+          const r = C.evaluate(s, s.wait, { ...ctx('13:00', from, to as string, a, 2, floor), to })
+          if (r.noRoute) continue
+          const w = C.worstSum(r)
+          assert.equal(w.total, r.worst, `${s.id} ${from}→${to}`)
+          assert.equal(w.parts.wait, r.wait[1])
+          n++
+        }
+  assert.ok(n > 100)
+})
+test('R3-02: Health from the Hall Building, 60 min: 3 walk + 60 wait + 15 service + 3 walk to class = 81', () => {
+  const w = C.worstSum(ev('health', ctx('14:00', 'H', 'H', 60)))
+  assert.deepEqual(w, { parts: { walk: 3, wait: 60, service: 15, walkBack: 3 }, exact: 81, total: 81 })
+  assert.equal(C.worstSum(ev('timhortons', ctx('14:00', 'EV', 'H', 20))).parts.walk, 2.5)
+})

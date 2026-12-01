@@ -195,3 +195,23 @@ export function drift(base: [number, number], k: number): [number, number] {
   if (step === 2) return [base[0] + 1, base[1]]
   return base
 }
+
+/**
+ * R3-01: wait threshold for an Uncertain verdict, from the same numbers as the verdict (no change to how it
+ * is decided). X = available − walk there − longest service − walk to class, rounded down: the visit fits
+ * only if the wait is X min or less. null when there is no time set or no route.
+ */
+export function waitThreshold(ev: Evaluation): number | null {
+  if (ev.available === null || ev.otherCampus || ev.noRoute) return null
+  return Math.floor(ev.available - ev.walkTo - ev.service[1] - ev.walkBack + 1e-9)
+}
+
+/**
+ * R3-02: the worst case as an explicit sum of its parts (walk there, longest wait, longest service, walk to
+ * class). `exact` is the unrounded sum; `total` is the shown worst case (rounded up, equal to ev.worst).
+ */
+export function worstSum(ev: Evaluation) {
+  const parts = { walk: ev.walkTo, wait: ev.wait[1], service: ev.service[1], walkBack: ev.walkBack }
+  const exact = parts.walk + parts.wait + parts.service + parts.walkBack
+  return { parts, exact, total: roundUp(exact) }
+}
