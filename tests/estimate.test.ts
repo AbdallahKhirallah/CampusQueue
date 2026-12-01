@@ -174,3 +174,22 @@ test('R2-02: every service has recent sample reports, newest first, inside its s
     for (const r of s.sampleReports) assert.ok(r.wait >= s.wait[0] && r.wait <= s.wait[1], `${s.id} report ${r.wait} in ${s.wait}`)
   }
 })
+
+// ---- Version 4 ----
+test('R3-01: Health Services from the Hall Building ground floor, 60 min → 51/81 Uncertain, threshold X = 39', () => {
+  const r = ev('health', ctx('14:00', 'H', 'H', 60))
+  assert.deepEqual([r.best, r.worst, r.status], [51, 81, 'maybe'])
+  assert.equal(C.waitThreshold(r), 39) // 60 − 3 walk − 15 service − 3 walk to class
+})
+test('R3-01: Scenario B, class at 2:20 (20 min): Tim Hortons 10/21 Uncertain, threshold 16 (same building: 20 − 4 service); LB Café 11/13 Fits', () => {
+  const r = ev('timhortons', ctx('14:00', 'H', 'H', 20))
+  assert.deepEqual([r.best, r.worst, r.status, C.waitThreshold(r)], [10, 21, 'maybe', 16])
+  check('lbcafe', ctx('14:00', 'H', 'H', 20), 11, 13, 'fits')
+})
+test('R3-01: the threshold is the longest wait that still fits (derived from the same numbers as the verdict)', () => {
+  const s = byId('health'), c = ctx('14:00', 'H', 'H', 60)
+  const x = C.waitThreshold(ev('health', c))!
+  assert.equal(C.evaluate(s, [x, x], c).status, 'fits')
+  assert.notEqual(C.evaluate(s, [x + 1, x + 1], c).status, 'fits')
+  assert.equal(C.waitThreshold(ev('health', ctx('14:00', 'H', 'H', null))), null)
+})

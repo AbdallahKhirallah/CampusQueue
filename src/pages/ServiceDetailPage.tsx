@@ -1,4 +1,4 @@
-import { BookmarkCheck, CircleArrowLeft, Info, TriangleAlert } from 'lucide-react'
+import { BookmarkCheck, Check, CircleArrowLeft, Info, TriangleAlert, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Card } from '../components/Card'
@@ -7,7 +7,7 @@ import { ReportWaitSheet } from '../components/ReportWaitSheet'
 import { StatusBanner } from '../components/StatusBanner'
 import { buildingById } from '../data/buildings'
 import { SERVICES, serviceById } from '../data/services'
-import { alternatives as findAlternatives, formatTime, staleMessage } from '../lib/estimate'
+import { alternatives as findAlternatives, formatTime, staleMessage, waitThreshold } from '../lib/estimate'
 import { campusName, sourceText } from '../lib/serviceText'
 import { CLOCK_START, hoursRows, minutesOfDay } from '../lib/time'
 import { useApp } from '../state/context'
@@ -93,6 +93,26 @@ export function ServiceDetailPage() {
         <StatusBanner status={ev.status} title={title}>
           {ev.closed ? (
             <p className="text-[16px] font-semibold">{ev.reason}</p>
+          ) : ev.status === 'maybe' ? (
+            /* R3-01: Uncertain says what it means: the wait threshold and both outcomes, from the same numbers. */
+            <>
+              <p className="text-[16px] font-semibold">
+                {(waitThreshold(ev) ?? 0) >= ev.wait[0] ? t('thresholdLine', { x: waitThreshold(ev) ?? 0, r: range(ev.wait) }) : t('thresholdTight', { r: range(ev.wait) })}
+              </p>
+              <ul className="mt-1.5 space-y-1 text-[15px] leading-snug">
+                <li className="flex gap-2">
+                  <Check size={18} strokeWidth={2.5} className="mt-0.5 shrink-0" aria-hidden />
+                  <span>{t('outcomeShort', { w: ev.wait[0], n: ev.best })}</span>
+                </li>
+                <li className="flex gap-2">
+                  <X size={18} strokeWidth={2.5} className="mt-0.5 shrink-0" aria-hidden />
+                  <span>{t('outcomeLong', { w: ev.wait[1], n: ev.worst })}</span>
+                </li>
+              </ul>
+              <p className="mt-1.5 text-[15px] leading-snug">
+                {t('defWorst', { n: ev.worst, b: dest })} {availableMinutes !== null && t('youHaveN', { n: availableMinutes })}
+              </p>
+            </>
           ) : (
             <>
               <p className="text-[16px] font-semibold">{meaning}</p>

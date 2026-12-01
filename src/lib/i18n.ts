@@ -36,7 +36,7 @@ const en = {
   tomorrow: 'tomorrow',
   closesAt: 'Closes at {t}',
   fits: 'Fits',
-  maybe: "Uncertain",
+  maybe: "Uncertain: might fit",
   nofit: "Doesn’t fit",
   saved: 'Saved',
 
@@ -66,7 +66,7 @@ const en = {
 
   fitsSchedule: "Fits",
   worstCaseTakes: 'Worst case takes {n} minutes',
-  uncertain: "Uncertain",
+  uncertain: "Uncertain: might fit",
   recommending: 'Recommending alternatives',
   uncertainNoAlt: 'Only fits if the wait is short',
   doesntFit: "Doesn’t fit",
@@ -301,6 +301,10 @@ const en = {
   dirArrive: "Arrive at {b}.",
   otherCampusBuilding: "{b} is on the {c} campus. Take the shuttle (see Shuttle tab).",
   dirWalkNoTime: "Walk along the main street to {b} (no walking time in the sample data for this building; follow the line on the map).",
+  thresholdLine: "Fits only if the wait is {x} min or less. Expected wait: {r}.",
+  outcomeShort: "Short wait ({w} min): {n} min total, you make it.",
+  outcomeLong: "Long wait ({w} min): {n} min total, you are late.",
+  thresholdTight: "Fits only if both the wait and the service are as short as possible. Expected wait: {r}.",
 }
 
 type Dict = typeof en
@@ -341,7 +345,7 @@ const fr: Dict = {
   tomorrow: 'demain',
   closesAt: 'Ferme à {t}',
   fits: 'Convient',
-  maybe: "Incertain",
+  maybe: "Incertain : pourrait convenir",
   nofit: "Ne convient pas",
   saved: 'Enregistré',
 
@@ -371,7 +375,7 @@ const fr: Dict = {
 
   fitsSchedule: "Convient",
   worstCaseTakes: 'Le pire cas prend {n} minutes',
-  uncertain: "Incertain",
+  uncertain: "Incertain : pourrait convenir",
   recommending: 'Alternatives recommandées',
   uncertainNoAlt: 'Convient seulement si l’attente est courte',
   doesntFit: "Ne convient pas",
@@ -606,6 +610,10 @@ const fr: Dict = {
   dirArrive: "Vous êtes arrivé : {b}.",
   otherCampusBuilding: "{b} est sur le campus {c}. Prenez la navette (voir l’onglet Navette).",
   dirWalkNoTime: "Marchez le long de la rue principale jusqu’à {b} (aucun temps de marche dans les données d’exemple pour ce pavillon ; suivez la ligne sur la carte).",
+  thresholdLine: "Convient seulement si l’attente est de {x} min ou moins. Attente prévue : {r}.",
+  outcomeShort: "Attente courte ({w} min) : {n} min au total, vous arrivez à temps.",
+  outcomeLong: "Attente longue ({w} min) : {n} min au total, vous êtes en retard.",
+  thresholdTight: "Convient seulement si l’attente et le service sont les plus courts possible. Attente prévue : {r}.",
 }
 
 const DICTS: Record<Lang, Dict> = { en, fr }
