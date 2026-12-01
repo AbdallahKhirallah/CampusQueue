@@ -316,6 +316,8 @@ const en = {
   varyTitle: "Wait times vary from day to day",
   saveShort: "Save",
   savedShort: "Saved",
+  savedShortcut: "Saved ({n})",
+  savedShortcutLabel: "Saved ({n}): go to saved visits",
 }
 
 type Dict = typeof en
@@ -636,6 +638,8 @@ const fr: Dict = {
   varyTitle: "Les temps d’attente varient d’un jour à l’autre",
   saveShort: "Enregistrer",
   savedShort: "Enregistrée",
+  savedShortcut: "Enregistrées ({n})",
+  savedShortcutLabel: "Enregistrées ({n}) : aller aux visites enregistrées",
 }
 
 const DICTS: Record<Lang, Dict> = { en, fr }

@@ -1,4 +1,4 @@
-import { RefreshCw, Search, Settings, X } from 'lucide-react'
+import { Bookmark, RefreshCw, Search, Settings, X } from 'lucide-react'
 import { useEffect, useRef, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { CampusToggle } from '../components/CampusToggle'
@@ -53,6 +53,16 @@ export function HomePage() {
   useEffect(() => {
     if (removed) undoRef.current?.focus()
   }, [removed])
+  // R3-04: "Saved (N)" near the top opens the Saved visits list, scrolls to it and moves focus to its heading.
+  const [savedOpen, setSavedOpen] = useState(false)
+  const savedBtnRef = useRef<HTMLButtonElement>(null)
+  const goToSaved = () => {
+    setSavedOpen(true)
+    requestAnimationFrame(() => {
+      savedBtnRef.current?.scrollIntoView({ block: 'start', behavior: window.matchMedia('(prefers-reduced-motion: reduce)').matches ? 'auto' : 'smooth' })
+      savedBtnRef.current?.focus({ preventScroll: true })
+    })
+  }
 
   return (
     <div className="px-4 pt-[max(16px,env(safe-area-inset-top))]">
@@ -67,6 +77,19 @@ export function HomePage() {
           </button>
         </div>
       </header>
+
+      {listed.length > 0 && (
+        <div className="-mt-2 mb-2 flex justify-end">
+          <button
+            onClick={goToSaved}
+            aria-label={t('savedShortcutLabel', { n: savedServices.length })}
+            className="flex min-h-11 items-center gap-1.5 rounded-full border border-brand px-3 text-[15px] font-semibold text-brand-tab active:bg-brand/10"
+          >
+            <Bookmark size={18} aria-hidden />
+            <span aria-hidden>{t('savedShortcut', { n: savedServices.length })}</span>
+          </button>
+        </div>
+      )}
 
       <div className="-mx-1">
         <CampusToggle />
@@ -137,7 +160,7 @@ export function HomePage() {
             R2-03: each saved visit can be removed from the list in one step, with Undo in its place. */}
         {listed.length > 0 && (
           <div className="rounded-xl border border-neutral-200 px-4">
-            <Collapsible title={t('savedCount', { n: savedServices.length })}>
+            <Collapsible title={t('savedCount', { n: savedServices.length })} open={savedOpen} onOpenChange={setSavedOpen} buttonRef={savedBtnRef}>
               <ul className="divide-y divide-neutral-200">
                 {listed.map((s) =>
                   s.id === removed ? (
