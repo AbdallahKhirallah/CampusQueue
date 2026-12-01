@@ -2,28 +2,22 @@ import type { HoursRule, Service } from '../data/types'
 import type { Lang } from './i18n'
 
 import { ACTIVE_PRESET } from './presets'
+import { clockStartAt, readClockParams } from './clock'
 
 /**
  * Simulated demo clock (spec Section 4).
- * ?preset=T1 loads a scenario; ?time=13:00&day=2 sets the clock (0 = Sunday);
+ * ?preset=T1 loads a scenario; ?time=13:00&day=2 sets the clock (0 = Sunday) and wins over a preset's clock (R3-05);
  * &paused=1 stops the clock; &speed=10 runs it 10× faster.
  */
 const loadedAt = Date.now()
 const params = new URLSearchParams(window.location.search)
-export const CLOCK_PAUSED = params.get('paused') === '1'
-export const CLOCK_SPEED = Math.max(1, Number(params.get('speed')) || 1)
+/** R3-05: an explicit ?time / &day in the URL wins over a preset's clock. */
+export const CLOCK = readClockParams(window.location.search, ACTIVE_PRESET)
+export const CLOCK_PAUSED = CLOCK.paused
+export const CLOCK_SPEED = CLOCK.speed
 /** R1-04: a test session (preset, ?time= test link or paused clock) shows the same values on every load and refresh. */
-export const TEST_SESSION = CLOCK_PAUSED || !!ACTIVE_PRESET || params.has('time')
-const startClock: Date = (() => {
-  const d = new Date(loadedAt)
-  d.setSeconds(0, 0)
-  const time = ACTIVE_PRESET?.time ?? params.get('time')
-  const day = ACTIVE_PRESET ? String(ACTIVE_PRESET.day) : params.get('day')
-  const t = time?.match(/^(\d{1,2}):(\d{2})$/)
-  if (t) d.setHours(Number(t[1]), Number(t[2]), 0, 0)
-  if (day !== null && /^[0-6]$/.test(day)) d.setDate(d.getDate() + ((Number(day) - d.getDay() + 7) % 7))
-  return d
-})()
+export const TEST_SESSION = CLOCK_PAUSED || !!ACTIVE_PRESET || params.has('time') || params.has('day')
+const startClock: Date = clockStartAt(loadedAt, CLOCK)
 
 /** The app clock at load (R2-02: sample report times are counted from here). */
 export const CLOCK_START = startClock

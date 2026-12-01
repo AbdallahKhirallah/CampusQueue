@@ -318,6 +318,8 @@ const en = {
   savedShort: "Saved",
   savedShortcut: "Saved ({n})",
   savedShortcutLabel: "Saved ({n}): go to saved visits",
+  demoClock: "Demo clock: {d}, {t}",
+  demoClockInvalid: "The time or day in the link could not be read. Use for example ?time=14:00&day=2.",
 }
 
 type Dict = typeof en
@@ -640,6 +642,8 @@ const fr: Dict = {
   savedShort: "Enregistrée",
   savedShortcut: "Enregistrées ({n})",
   savedShortcutLabel: "Enregistrées ({n}) : aller aux visites enregistrées",
+  demoClock: "Horloge de démonstration : {d}, {t}",
+  demoClockInvalid: "L’heure ou le jour du lien n’a pas pu être lu. Utilisez par exemple ?time=14:00&day=2.",
 }
 
 const DICTS: Record<Lang, Dict> = { en, fr }
