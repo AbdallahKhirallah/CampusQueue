@@ -305,6 +305,13 @@ const en = {
   outcomeShort: "Short wait ({w} min): {n} min total, you make it.",
   outcomeLong: "Long wait ({w} min): {n} min total, you are late.",
   thresholdTight: "Fits only if both the wait and the service are as short as possible. Expected wait: {r}.",
+  sumWorst: "Worst case =",
+  partWalk: "{n} walk",
+  partWait: "{n} wait",
+  partService: "{n} service",
+  partWalkBack: "{n} walk to class",
+  sumRounded: "{x}, rounded up to {n} min",
+  sumNote: "The longest wait (highlighted) is only one part of the worst case.",
 }
 
 type Dict = typeof en
@@ -614,6 +621,13 @@ const fr: Dict = {
   outcomeShort: "Attente courte ({w} min) : {n} min au total, vous arrivez à temps.",
   outcomeLong: "Attente longue ({w} min) : {n} min au total, vous êtes en retard.",
   thresholdTight: "Convient seulement si l’attente et le service sont les plus courts possible. Attente prévue : {r}.",
+  sumWorst: "Pire cas =",
+  partWalk: "{n} marche",
+  partWait: "{n} attente",
+  partService: "{n} service",
+  partWalkBack: "{n} marche jusqu’au cours",
+  sumRounded: "{x}, arrondi à {n} min",
+  sumNote: "L’attente la plus longue (surlignée) n’est qu’une partie du pire cas.",
 }
 
 const DICTS: Record<Lang, Dict> = { en, fr }

@@ -7,7 +7,7 @@ import { ReportWaitSheet } from '../components/ReportWaitSheet'
 import { StatusBanner } from '../components/StatusBanner'
 import { buildingById } from '../data/buildings'
 import { SERVICES, serviceById } from '../data/services'
-import { alternatives as findAlternatives, formatTime, staleMessage, waitThreshold } from '../lib/estimate'
+import { alternatives as findAlternatives, formatTime, staleMessage, waitThreshold, worstSum } from '../lib/estimate'
 import { campusName, sourceText } from '../lib/serviceText'
 import { CLOCK_START, hoursRows, minutesOfDay } from '../lib/time'
 import { useApp } from '../state/context'
@@ -169,6 +169,22 @@ export function ServiceDetailPage() {
               <Row label={t('worstCaseLabel')} sub={t('withLongestWait')} value={mins(ev.worst)} />
               {availableMinutes !== null && <Row label={t('youHave')} value={mins(availableMinutes)} />}
             </dl>
+            {/* R3-02: the worst case as one explicit sum, with the longest wait highlighted as one part of it. */}
+            {(() => {
+              const w = worstSum(ev)
+              return (
+                <div className="mt-3 rounded-lg bg-white px-3 py-2 text-[16px] leading-relaxed">
+                  <p>
+                    <strong>{t('sumWorst')}</strong> {t('partWalk', { n: num(w.parts.walk) })} +{' '}
+                    <mark className="rounded bg-maybe-bg px-1 font-semibold text-maybe">{t('partWait', { n: num(w.parts.wait) })}</mark> +{' '}
+                    {t('partService', { n: num(w.parts.service) })}
+                    {to && <> + {t('partWalkBack', { n: num(w.parts.walkBack) })}</>} ={' '}
+                    <strong>{w.exact === w.total ? mins(w.total) : t('sumRounded', { x: num(w.exact), n: w.total })}</strong>
+                  </p>
+                  <p className="text-sm text-neutral-600">{t('sumNote')}</p>
+                </div>
+              )
+            })()}
           </Card>
         )}
 
