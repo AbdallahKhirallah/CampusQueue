@@ -1,7 +1,8 @@
-import { BookmarkCheck, Check, CircleArrowLeft, Info, TriangleAlert, X } from 'lucide-react'
+import { Bookmark, BookmarkCheck, Check, CircleArrowLeft, Info, TriangleAlert, X } from 'lucide-react'
 import { useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import { Card } from '../components/Card'
+import { Collapsible } from '../components/Collapsible'
 import { FitBadge } from '../components/FitBadge'
 import { ReportWaitSheet } from '../components/ReportWaitSheet'
 import { StatusBanner } from '../components/StatusBanner'
@@ -65,15 +66,32 @@ export function ServiceDetailPage() {
   const sum = (wait: number, svc: number) => [ev.walkTo, wait, svc, ev.walkBack].map(num).join(' + ')
   const colon = settings.lang === 'fr' ? ' :' : ':'
   const fractional = [ev.walkTo, ev.walkBack].some((x) => !Number.isInteger(x))
+  // R3-03: one save action, used by the bookmark at the top and the button at the bottom (always in sync).
+  const toggleSave = () => {
+    toggleSaved(service.id)
+    showToast(isSaved ? t('visitRemoved') : t('visitSaved'))
+  }
 
   return (
     <div className="px-6 pt-[max(24px,env(safe-area-inset-top))] pb-10">
       <BackButton onClick={goBack} label={t('back')} />
 
-      <h1 className="mt-5 text-[28px] leading-tight font-semibold tracking-tight">
-        {nm(service)}
-        {service.fictional && <span className="ml-2 text-base font-normal text-neutral-600">{t('sampleName')}</span>}
-      </h1>
+      {/* R3-03: Save next to the service name, reachable without scrolling. */}
+      <div className="mt-5 flex items-start gap-2">
+        <h1 className="min-w-0 flex-1 text-[28px] leading-tight font-semibold tracking-tight">
+          {nm(service)}
+          {service.fictional && <span className="ml-2 text-base font-normal text-neutral-600">{t('sampleName')}</span>}
+        </h1>
+        <button
+          onClick={toggleSave}
+          aria-label={t('saveVisit')}
+          aria-pressed={isSaved}
+          className={`flex min-h-11 shrink-0 items-center gap-1.5 rounded-full border border-brand px-3 text-[15px] font-semibold ${isSaved ? 'bg-brand text-white' : 'text-brand-tab active:bg-brand/10'}`}
+        >
+          {isSaved ? <BookmarkCheck size={20} aria-hidden /> : <Bookmark size={20} aria-hidden />}
+          <span aria-hidden>{isSaved ? t('savedShort') : t('saveShort')}</span>
+        </button>
+      </div>
       <div className="mt-3 grid grid-cols-2 gap-x-4 text-[16px]">
         <p>{building ? nm(building) : service.location}, {floorText}</p>
         <p>{service.campus === 'SGW' ? t('campusNameSGW') : t('campusNameLOY')}</p>
@@ -188,28 +206,9 @@ export function ServiceDetailPage() {
           </Card>
         )}
 
-        {/* 4. R1-02: how this is calculated, with this trip's numbers, source, age and the simulated-data note */}
+        {/* 4. Estimate source and age stay visible (R3-03); the details are collapsed, closed by default. */}
         <Card>
-          <h2 className="text-[17px] font-semibold">{t('calcTitle')}</h2>
-          {!ev.otherCampus && !ev.noRoute && (
-            <div className="mt-1 space-y-1 text-[16px]">
-              <p className="text-[15px] text-neutral-700">{t('calcFormula', { b: dest })}</p>
-              <p>{t('bestCase')}{colon} {sum(ev.wait[0], ev.service[0])} = <strong>{mins(ev.best)}</strong></p>
-              <p>{t('worstCaseLabel')}{colon} {sum(ev.wait[1], ev.service[1])} = <strong>{mins(ev.worst)}</strong></p>
-              {(ev.floorPenalty > 0 || fractional) && (
-                <p className="text-sm text-neutral-600">
-                  {ev.floorPenalty > 0 && `${t('calcStairs', { n: fromFloor })}. `}
-                  {fractional && t('calcRounded')}
-                </p>
-              )}
-            </div>
-          )}
-          <h3 className="mt-3 text-[16px] font-semibold">{t('calcWaitFromTitle')}</h3>
-          {/* R2-02: day-to-day variation in plain words, next to the estimate */}
-          <p className="mt-1 flex gap-2 rounded-lg bg-white px-3 py-2 text-[15px] leading-snug text-neutral-800">
-            <Info size={18} className="mt-0.5 shrink-0 text-brand-tab" aria-hidden />
-            <span>{t('varyNote', { r: range(ev.wait) })}</span>
-          </p>
+          <h2 className="text-[17px] font-semibold">{t('estimateTitle')}</h2>
           <dl className="mt-1 space-y-1 text-[16px]">
             <Row label={t('source')} value={sourceText(service, t)} stack />
             <Row label={t('lastUpdated')} value={t('minAgo', { n: ago })} />
@@ -220,24 +219,50 @@ export function ServiceDetailPage() {
               {stale}
             </p>
           )}
-          <div className="mt-2 space-y-1.5 text-[15px] leading-snug text-neutral-700">
-            <p>{service.estimate.source === 'Posted by staff' ? t('waitFromStaff', { r: range(ev.wait) }) : t('waitFromAI', { r: range(ev.wait) })}</p>
-            <p>{t('calcUpdated', { n: ago })}</p>
-            <p className="font-semibold">{t('calcSimulated')}</p>
+          <p className="mt-2 text-[15px] font-semibold text-neutral-700">{t('calcSimulated')}</p>
+          <div className="mt-2 divide-y divide-neutral-300 border-t border-neutral-300">
+            {/* R1-02: how this is calculated, with this trip's numbers */}
+            <Collapsible title={t('calcTitle')} size="sm">
+              {!ev.otherCampus && !ev.noRoute && (
+                <div className="space-y-1 text-[16px]">
+                  <p className="text-[15px] text-neutral-700">{t('calcFormula', { b: dest })}</p>
+                  <p>{t('bestCase')}{colon} {sum(ev.wait[0], ev.service[0])} = <strong>{mins(ev.best)}</strong></p>
+                  <p>{t('worstCaseLabel')}{colon} {sum(ev.wait[1], ev.service[1])} = <strong>{mins(ev.worst)}</strong></p>
+                  {(ev.floorPenalty > 0 || fractional) && (
+                    <p className="text-sm text-neutral-600">
+                      {ev.floorPenalty > 0 && `${t('calcStairs', { n: fromFloor })}. `}
+                      {fractional && t('calcRounded')}
+                    </p>
+                  )}
+                </div>
+              )}
+              <div className="mt-2 space-y-1.5 text-[15px] leading-snug text-neutral-700">
+                <p>{service.estimate.source === 'Posted by staff' ? t('waitFromStaff', { r: range(ev.wait) }) : t('waitFromAI', { r: range(ev.wait) })}</p>
+                <p>{t('calcUpdated', { n: ago })}</p>
+              </div>
+            </Collapsible>
+            {/* R2-02: day-to-day variation in plain words */}
+            <Collapsible title={t('varyTitle')} size="sm">
+              <p className="flex gap-2 rounded-lg bg-white px-3 py-2 text-[15px] leading-snug text-neutral-800">
+                <Info size={18} className="mt-0.5 shrink-0 text-brand-tab" aria-hidden />
+                <span>{t('varyNote', { r: range(ev.wait) })}</span>
+              </p>
+            </Collapsible>
+            {/* R2-02: most recent student wait reports, labelled as sample data */}
+            <Collapsible title={t('reportsTitle')} size="sm">
+              <ul className="space-y-1 text-[15px]">
+                {service.sampleReports.map((r) => {
+                  const n = r.minutesAgo + elapsed
+                  return (
+                    <li key={r.minutesAgo} className="flex justify-between gap-3 pl-1">
+                      <span>{t('reportWhen', { t: formatTime(minutesOfDay(now) - n, settings.lang), n })}</span>
+                      <span className="shrink-0 font-semibold">{t('reportWaited', { w: r.wait })}</span>
+                    </li>
+                  )
+                })}
+              </ul>
+            </Collapsible>
           </div>
-          {/* R2-02: most recent student wait reports, labelled as sample data */}
-          <h3 id="reports-h" className="mt-3 text-[16px] font-semibold">{t('reportsTitle')}</h3>
-          <ul aria-labelledby="reports-h" className="mt-1 space-y-1 text-[15px]">
-            {service.sampleReports.map((r) => {
-              const n = r.minutesAgo + elapsed
-              return (
-                <li key={r.minutesAgo} className="flex justify-between gap-3 pl-1">
-                  <span>{t('reportWhen', { t: formatTime(minutesOfDay(now) - n, settings.lang), n })}</span>
-                  <span className="shrink-0 font-semibold">{t('reportWaited', { w: r.wait })}</span>
-                </li>
-              )
-            })}
-          </ul>
         </Card>
 
         {/* 5. Always: final decision note */}
@@ -260,10 +285,7 @@ export function ServiceDetailPage() {
             {t('reportWait')}
           </button>
           <button
-            onClick={() => {
-              toggleSaved(service.id)
-              showToast(isSaved ? t('visitRemoved') : t('visitSaved'))
-            }}
+            onClick={toggleSave}
             aria-pressed={isSaved}
             className={`flex min-h-12 w-full items-center justify-center gap-2 rounded-lg border border-brand py-3 text-[17px] font-semibold ${
               isSaved ? 'bg-brand text-white' : 'text-brand-tab active:bg-brand/10'

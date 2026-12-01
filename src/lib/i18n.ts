@@ -312,6 +312,10 @@ const en = {
   partWalkBack: "{n} walk to class",
   sumRounded: "{x}, rounded up to {n} min",
   sumNote: "The longest wait (highlighted) is only one part of the worst case.",
+  estimateTitle: "About this estimate",
+  varyTitle: "Wait times vary from day to day",
+  saveShort: "Save",
+  savedShort: "Saved",
 }
 
 type Dict = typeof en
@@ -628,6 +632,10 @@ const fr: Dict = {
   partWalkBack: "{n} marche jusqu’au cours",
   sumRounded: "{x}, arrondi à {n} min",
   sumNote: "L’attente la plus longue (surlignée) n’est qu’une partie du pire cas.",
+  estimateTitle: "À propos de cette estimation",
+  varyTitle: "Les temps d’attente varient d’un jour à l’autre",
+  saveShort: "Enregistrer",
+  savedShort: "Enregistrée",
 }
 
 const DICTS: Record<Lang, Dict> = { en, fr }
